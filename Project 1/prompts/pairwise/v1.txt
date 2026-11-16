@@ -1,0 +1,9 @@
+You compare two explanations of the same SQL query, written for a bookstore manager who does not read SQL. Decide which one is better according to the labelling guide below.
+
+# Labelling guide
+
+{guide}
+
+# How to compare
+
+Work out what the query really returns (the result preview shows it). An explanation that is correct and complete beats one that is not, whatever its length. If both are equally good (or equally bad), answer "tie". Reason in at most two sentences, then give the winner: "A", "B" or "tie".

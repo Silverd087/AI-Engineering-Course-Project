@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Grader</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f4e79'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#1b1f24; --muted:#5d6672; --line:#e2e5ea; --soft:#eef0f3;
+  --accent:#1f4e79; --accent-bg:#e6eef7;
+  --ok:#1f8a4c; --ok-bg:#e3f4ea; --bad:#c23b3b; --bad-bg:#fbe7e7; --warn:#9a6b00; --warn-bg:#fdf3d8;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#111418; --panel:#191d23; --ink:#e7eaee; --muted:#98a2ae; --line:#2b313a; --soft:#222830;
+  --accent:#7fb0e0; --accent-bg:#1b2a3a;
+  --ok:#5ed08f; --ok-bg:#16301f; --bad:#f07a7a; --bad-bg:#3a1c1c; --warn:#e8c05a; --warn-bg:#352b12;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.bar{display:flex;align-items:center;gap:20px;min-height:58px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand small{font-weight:500;color:var(--muted);margin-left:8px;font-size:13px}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav button{border:0;background:none;color:var(--muted);font:inherit;padding:8px 13px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--soft);color:var(--ink);font-weight:600}
+main{padding:22px 0 60px}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em} h3{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.card .big{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
+.card .big span{font-size:14px;color:var(--muted);font-weight:500}
+.card .note{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.dim{background:var(--soft);color:var(--muted)}
+.pill.acc{background:var(--accent-bg);color:var(--accent)}
+pre,code{font-family:var(--mono);font-size:13px}
+pre{background:var(--soft);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+pre.sql{border-left:3px solid var(--accent)}
+.exp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;font-size:15px;line-height:1.55}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.banner.warn{background:var(--warn-bg);color:var(--warn)} .banner.bad{background:var(--bad-bg);color:var(--bad)}
+.banner code{background:transparent;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%;font-family:var(--mono);font-size:13px;min-height:90px;resize:vertical}
+textarea.prose{font-family:inherit;font-size:14px}
+button.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer}
+button.btn:hover{border-color:var(--ink)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){ button.btn.primary{color:#0d1620} }
+button.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;padding:7px 14px;cursor:pointer;min-width:44px}
+.seg button:last-child{border-right:0}
+.seg button.on.pass{background:var(--ok-bg);color:var(--ok);font-weight:700}
+.seg button.on.fail{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.seg button.on.drop,.seg button.on.any{background:var(--accent-bg);color:var(--accent);font-weight:700}
+.seg button:disabled{color:var(--muted);opacity:.4;cursor:default}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--muted)}
+.progress{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;flex:1;min-width:120px}
+.progress i{display:block;height:100%;background:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.hbar{display:grid;grid-template-columns:260px 1fr 70px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.hbar .track{height:18px;background:var(--soft);border-radius:5px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.hbar .track i.test{background:var(--ok)}
+.md h1{font-size:20px} .md h2{font-size:17px;margin-top:18px} .md h3{font-size:15px;margin-top:14px}
+.md table{margin:8px 0} .md p{margin:6px 0} .md li{margin:2px 0}
+.drawer{position:fixed;top:0;right:0;width:min(720px,100%);height:100%;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.15);z-index:20;overflow:auto;padding:20px;display:none}
+.drawer.open{display:block}
+.drawer .close{float:right}
+.hidden{display:none}
+.list{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.list div{padding:4px 10px;font-family:var(--mono);font-size:12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.list div:hover{background:var(--soft)} .list div.cur{background:var(--accent-bg)}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand">The Grader <small>SQL → plain words · eval harness</small></div>
+  <nav id="tabs">
+    <button data-t="overview" class="on">Overview</button>
+    <button data-t="runs">Runs</button>
+    <button data-t="judge">Judge</button>
+    <button data-t="label">Label</button>
+    <button data-t="play">Playground</button>
+    <button data-t="data">Data</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div id="globalBanner"></div>
+
+  <!-- OVERVIEW -->
+  <section id="t-overview">
+    <h2>Overview</h2>
+    <p class="sub" id="ovSub"></p>
+    <div id="ovBody"></div>
+  </section>
+
+  <!-- RUNS -->
+  <section id="t-runs" class="hidden">
+    <h2>Runs</h2>
+    <p class="sub">One row per item. Click a row for the SQL, the explanation and the judge's reason.</p>
+    <div class="row">
+      <select id="runSel"></select>
+      <div class="seg" id="runFilter">
+        <button data-f="all" class="on any">All</button><button data-f="fail">Fails</button><button data-f="pass">Passes</button>
+      </div>
+      <select id="runFeat"><option value="">any SQL feature</option></select>
+      <span class="muted small" id="runCount"></span>
+    </div>
+    <div id="runSummary"></div>
+    <div class="panel" style="padding:0"><table id="runTable"></table></div>
+  </section>
+
+  <!-- JUDGE -->
+  <section id="t-judge" class="hidden">
+    <h2>Judge reliability</h2>
+    <p class="sub">A judge you have not tested is just another model with an opinion.</p>
+    <div class="row"><label class="muted small">Judge prompt</label><select id="judgeSel"></select></div>
+    <div id="judgeBody"></div>
+  </section>
+
+  <!-- LABEL -->
+  <section id="t-label" class="hidden">
+    <h2>Label the golden set</h2>
+    <p class="sub">Label alone and blind. You never see the judge, the other labeller, or how an explanation was made. Read <a href="#" id="openGuide">the labelling guide</a> first.</p>
+    <div class="panel">
+      <div class="row" style="margin:0">
+        <div class="seg" id="slotSeg"><button data-s="a">Labeller A</button><button data-s="b">Labeller B</button><button data-s="adj">Adjudicate</button></div>
+        <input type="text" id="labName" placeholder="Your name" style="width:180px">
+        <div class="progress"><i id="labBar" style="width:0"></i></div>
+        <span class="small muted" id="labProg"></span>
+      </div>
+    </div>
+    <div id="labBody"><p class="muted">Pick Labeller A or B (or Adjudicate once both are done).</p></div>
+  </section>
+
+  <!-- PLAYGROUND -->
+  <section id="t-play" class="hidden">
+    <h2>Playground</h2>
+    <p class="sub">Uses the same system and judge code as the harness. Nothing here is saved to <code>results/</code>.</p>
+    <div class="two">
+      <div class="panel">
+        <h3>1 · Explain a query</h3>
+        <div class="row"><select id="pgPick" style="max-width:100%"><option value="">— pick a dataset query or type your own —</option></select></div>
+        <textarea id="pgSql" placeholder="SELECT ..."></textarea>
+        <div class="row" style="margin-top:10px">
+          <label class="small muted">System prompt</label><select id="pgSys"></select>
+          <label class="small muted">Judge</label><select id="pgJudge"></select>
+          <button class="btn primary" id="pgRun">Explain + grade</button>
+        </div>
+        <div id="pgOut"></div>
+      </div>
+      <div class="panel">
+        <h3>2 · Try to break the judge</h3>
+        <p class="small muted" style="margin-top:-4px">Write any explanation (or load an attack from <code>data/adversarial.jsonl</code>) and see how the judge grades it. Uses the query on the left.</p>
+        <div class="row"><select id="advPick" style="max-width:100%"><option value="">— load an adversarial case —</option></select></div>
+        <textarea id="pgExp" class="prose" placeholder="Your explanation..." style="min-height:150px"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="pgGrade">Grade this explanation</button><span id="advExpect" class="small"></span></div>
+        <div id="pgGradeOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section id="t-data" class="hidden">
+    <h2>Data</h2>
+    <div class="row"><div class="seg" id="dataSeg">
+      <button data-d="guide" class="on any">Labelling guide</button><button data-d="changelog">Changelog</button><button data-d="prompts">Prompts</button><button data-d="queries">Queries</button><button data-d="schema">Schema</button>
+    </div></div>
+    <div class="panel md" id="dataBody"></div>
+  </section>
+</main>
+
+<div class="drawer" id="drawer"><button class="btn close" onclick="closeDrawer()">Close ✕</button><div id="drawerBody"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (url, body) => {
+  const r = await fetch(url, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+};
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const pct = (a,b) => b ? (100*a/b).toFixed(1)+"%" : "—";
+const nk = (a,b) => b ? `${a}/${b}` : "—";
+const fmt$ = x => x==null ? "—" : x>=1 ? "$"+x.toFixed(2) : x>=0.0001 ? "$"+x.toFixed(4) : "$"+x.toFixed(6);
+const fms = x => x==null ? "—" : x>=1000 ? (x/1000).toFixed(1)+" s" : Math.round(x)+" ms";
+const pill = v => v==="pass" ? '<span class="pill ok">PASS</span>' : v==="fail" ? '<span class="pill bad">FAIL</span>' : v==="drop" ? '<span class="pill acc">DROP</span>' : '<span class="pill dim">—</span>';
+const pending = (what, cmd) => `<div class="banner warn">${what} <code>${esc(cmd)}</code></div>`;
+let META = {};
+
+// --- tiny markdown renderer (headings, lists, tables, code, bold, italics)
+function md(src){
+  const lines = src.replace(/<!--[\s\S]*?-->/g,"").split("\n"); let out = [], i = 0;
+  const inline = t => esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>");
+  while (i < lines.length){
+    const l = lines[i];
+    if (/^```/.test(l)){ const b=[]; i++; while(i<lines.length && !/^```/.test(lines[i])) b.push(lines[i++]); i++; out.push(`<pre>${esc(b.join("\n"))}</pre>`); continue; }
+    const h = l.match(/^(#{1,4})\s+(.*)/); if (h){ out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
+    if (/^\|/.test(l)){ const rows=[]; while(i<lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      const body = rows.filter((r,k)=>k!==1); out.push("<table>"+body.map((r,k)=>"<tr>"+cells(r).map(c=>k?`<td>${inline(c)}</td>`:`<th>${inline(c)}</th>`).join("")+"</tr>").join("")+"</table>"); continue; }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)){ const ord=/^\s*\d+\./.test(l); const items=[]; while(i<lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*]|\d+\.)\s+/,""));
+      out.push(`<${ord?"ol":"ul"}>`+items.map(t=>`<li>${inline(t)}</li>`).join("")+`</${ord?"ol":"ul"}>`); continue; }
+    if (/^---+$/.test(l.trim())){ out.push("<hr>"); i++; continue; }
+    if (l.trim()){ const p=[]; while(i<lines.length && lines[i].trim() && !/^(#|\||```|\s*([-*]|\d+\.)\s)/.test(lines[i])) p.push(lines[i++]); out.push(`<p>${inline(p.join(" "))}</p>`); continue; }
+    i++;
+  }
+  return out.join("\n");
+}
+
+// --- tabs
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
+function show(t){
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t===t));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("hidden", s.id!=="t-"+t));
+  store.set("tab", t); ({overview:loadOverview, runs:loadRuns, judge:loadJudge, label:()=>{}, play:loadPlay, data:loadData})[t]();
+}
+function openDrawer(html){ $("#drawerBody").innerHTML = html; $("#drawer").classList.add("open"); }
+function closeDrawer(){ $("#drawer").classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// --- overview
+async function loadOverview(){
+  const o = await api("/api/overview");
+  $("#ovSub").innerHTML = `System <code>${esc(META.system_model)}</code> (prompt ${esc(META.system_prompt)}) · Judge <code>${esc(META.judge_model)}</code> (prompt ${esc(META.judge_prompt)}) · ${META.n_queries} queries`;
+  if (!o.runs.length){ $("#ovBody").innerHTML = pending("No results yet. One command runs everything:", "python -m harness.run_all") +
+    `<div class="panel small">Needs <code>OPENAI_API_KEY</code> with credit in <code>Project 1/.env</code>. To try the whole pipeline offline with fake outputs: <code>GRADER_STUB=1 python -m harness.run_all</code> then <code>GRADER_STUB=1 python app/server.py</code>.</div>`; return; }
+  const rel = o.reliability || {}, g = rel.golden || {}, hv = g.human_vs_judge || {}, cost = o.cost || {};
+  const finalRun = o.runs.filter(r => r.split==="test" && r.system_prompt===META.system_prompt && r.judge_prompt===META.judge_prompt)[0];
+  let h = `<div class="grid">
+    <div class="card"><div class="lbl">Test pass rate (${esc(META.system_prompt)})</div><div class="big">${finalRun ? `${finalRun.passed}<span>/${finalRun.judged_or_failed}</span>` : "—"}</div><div class="note">${finalRun ? finalRun.pass_pct+"% · mean score "+finalRun.mean_score : "no test run"}</div></div>
+    <div class="card"><div class="lbl">Judge vs humans</div><div class="big">${hv.n ? `${hv.agree}<span>/${hv.n}</span>` : "—"}</div><div class="note">${hv.n ? `${hv.agree_pct}% · κ ${hv.cohen_kappa}` : "waiting for human labels"}</div></div>
+    <div class="card"><div class="lbl">Labeller agreement</div><div class="big">${g.human_labels && g.human_labels.both_pass_fail ? `${g.human_labels.verdict_agree}<span>/${g.human_labels.both_pass_fail}</span>` : "—"}</div><div class="note">${g.human_labels && g.human_labels.both_pass_fail ? `${g.human_labels.verdict_agree_pct}% · κ ${g.human_labels.cohen_kappa}` : "not labelled yet"}</div></div>
+    <div class="card"><div class="lbl">System cost / 1k requests</div><div class="big">${cost.system ? fmt$(cost.system.usd_per_1k) : "—"}</div><div class="note">${cost.system ? `${fmt$(cost.system.monthly_100x_usd)}/month at 100×` : "needs a test run"}</div></div>
+  </div>`;
+  h += `<div class="panel"><h3>Score history (pass rate by run)</h3>` + o.runs.map(r =>
+    `<div class="hbar"><div><code>${esc(r.system_prompt)}</code> · judge ${esc(r.judge_prompt)} · <b>${r.split}</b>${r.stub?' <span class="pill warn">stub</span>':''}</div>
+     <div class="track"><i class="${r.split==='test'?'test':''}" style="width:${r.pass_pct||0}%"></i></div><div class="n">${r.passed}/${r.judged_or_failed}</div></div>`).join("") +
+    `<p class="small muted">What changed between versions and why: Data → Changelog.</p></div>`;
+  $("#ovBody").innerHTML = h;
+}
+
+// --- runs
+let RUN = null, runFilter = "all";
+async function loadRuns(){
+  const o = await api("/api/overview");
+  const sel = $("#runSel"); const prev = sel.value || store.get("run");
+  sel.innerHTML = o.runs.map(r => `<option value="${esc(r.run)}">${esc(r.run)}${r.stub?" (stub)":""}</option>`).join("");
+  if (!o.runs.length){ $("#runTable").innerHTML = ""; $("#runSummary").innerHTML = pending("No runs yet:", "python -m harness.run_all"); return; }
+  if (prev && o.runs.some(r => r.run===prev)) sel.value = prev;
+  await pickRun();
+}
+$("#runSel").onchange = () => { store.set("run", $("#runSel").value); pickRun(); };
+document.querySelectorAll("#runFilter button").forEach(b => b.onclick = () => {
+  runFilter = b.dataset.f; document.querySelectorAll("#runFilter button").forEach(x => x.className = x===b ? "on any" : ""); drawRun(); });
+$("#runFeat").onchange = () => drawRun();
+async function pickRun(){
+  RUN = await api("/api/run/" + encodeURIComponent($("#runSel").value));
+  const feats = [...new Set(RUN.rows.flatMap(r => r.features))].sort();
+  $("#runFeat").innerHTML = '<option value="">any SQL feature</option>' + feats.map(f => `<option>${esc(f)}</option>`).join("");
+  const s = RUN.summary;
+  $("#runSummary").innerHTML = `<div class="grid">
+    <div class="card"><div class="lbl">Pass</div><div class="big">${s.passed}<span>/${s.judged_or_failed}</span></div><div class="note">${s.pass_pct}% · unjudged ${s.unjudged}</div></div>
+    <div class="card"><div class="lbl">Mean score</div><div class="big">${s.mean_score ?? "—"}</div><div class="note">1:${s.score_counts["1"]} 2:${s.score_counts["2"]} 3:${s.score_counts["3"]} 4:${s.score_counts["4"]} 5:${s.score_counts["5"]}</div></div>
+    <div class="card"><div class="lbl">Fails by type</div><div class="note" style="margin-top:6px">${Object.entries(s.failure_types).map(([k,v]) => `${esc(k)} <b>${v}</b>`).join(" · ") || "none"}</div></div>
+    <div class="card"><div class="lbl">Latency p50 · p95</div><div class="note" style="margin-top:6px">system ${fms(s.system_latency_p50_ms)} · ${fms(s.system_latency_p95_ms)}<br>judge ${fms(s.judge_latency_p50_ms)} · ${fms(s.judge_latency_p95_ms)}</div></div>
+    <div class="card"><div class="lbl">Cost of this run</div><div class="note" style="margin-top:6px">system ${fmt$(s.system_cost_usd)} · judge ${fmt$(s.judge_cost_usd)}<br><span class="muted">${esc(s.system_model)} / ${esc(s.judge_model)} · ${esc(s.run_date)}</span></div></div>
+  </div>`;
+  drawRun();
+}
+function drawRun(){
+  const f = $("#runFeat").value;
+  const rows = RUN.rows.filter(r => (runFilter==="all" || r.verdict===runFilter) && (!f || r.features.includes(f)));
+  $("#runCount").textContent = `${rows.length} items`;
+  $("#runTable").innerHTML = `<tr><th>Item</th><th>Verdict</th><th class=n>Score</th><th>Failure</th><th>SQL</th><th>Judge reason</th></tr>` +
+    rows.map(r => `<tr class="click" data-id="${esc(r.id)}"><td><code>${esc(r.id)}</code></td><td>${pill(r.verdict)}</td><td class=n>${r.score ?? "—"}</td>
+      <td class="small">${esc(r.failure_type==="none"?"":r.failure_type)}</td><td><code class="small">${esc(r.sql.slice(0,70))}${r.sql.length>70?"…":""}</code></td><td class="small">${esc(r.reason)}</td></tr>`).join("");
+  document.querySelectorAll("#runTable tr.click").forEach(tr => tr.onclick = () => runDetail(RUN.rows.find(r => r.id===tr.dataset.id)));
+}
+function runDetail(r){
+  openDrawer(`<h3><code>${esc(r.id)}</code> ${pill(r.verdict)} score ${r.score ?? "—"} <span class="pill dim">${esc(r.split)}</span></h3>
+    <pre class="sql">${esc(r.sql)}</pre>
+    <p class="small muted">Features: ${r.features.map(esc).join(", ")}${r.trap ? `<br><b>Author's note on the subtle part:</b> ${esc(r.trap)}` : ""}</p>
+    <h3>Explanation (${esc(r.system_prompt)})</h3><div class="exp">${esc(r.output_text) || '<span class="muted">(none)</span>'}</div>
+    <h3 style="margin-top:14px">Judge (${esc(r.judge_prompt)})</h3><p>${esc(r.failure_type)} — ${esc(r.reason)}</p>
+    <table class="small"><tr><th></th><th class=n>Latency</th><th class=n>Tokens in / out</th><th class=n>Cost</th><th>Status</th></tr>
+      <tr><td>System</td><td class=n>${fms(r.system_latency_ms)}</td><td class=n>${r.system_input_tokens ?? "—"} / ${r.system_output_tokens ?? "—"}</td><td class=n>${fmt$(r.system_cost_usd)}</td><td>${esc(r.system_status)}</td></tr>
+      <tr><td>Judge</td><td class=n>${fms(r.judge_latency_ms)}</td><td class=n>${r.judge_input_tokens ?? "—"} / ${r.judge_output_tokens ?? "—"}</td><td class=n>${fmt$(r.judge_cost_usd)}</td><td>${esc(r.judge_status)}</td></tr></table>
+    <details><summary>Structured output (JSON)</summary><pre>${esc(JSON.stringify(r.output, null, 2))}</pre></details>`);
+}
+
+// --- judge
+async function loadJudge(){
+  const sel = $("#judgeSel"); if (!sel.options.length){ sel.innerHTML = META.judge_versions.map(v => `<option ${v===META.judge_prompt?"selected":""}>${v}</option>`).join(""); sel.onchange = loadJudge; }
+  const J = await api("/api/judge?version=" + sel.value); const m = J.metrics;
+  if (!m || !m.golden){ $("#judgeBody").innerHTML = pending("The judge has not been run on the golden set yet:", "python -m harness.reliability"); return; }
+  const g = m.golden, hv = g.human_vs_judge, hl = g.human_labels, sc = g.self_consistency, cc = g.construction_check;
+  let h = "";
+  if (m.stub) h += `<div class="banner bad">STUB results: fake judge verdicts. These numbers measure nothing.</div>`;
+  h += `<div class="grid">
+    <div class="card"><div class="lbl">Agreement with humans</div><div class="big">${hv.n ? `${hv.agree}<span>/${hv.n}</span>` : "—"}</div><div class="note">${hv.n ? `${hv.agree_pct}% · κ ${hv.cohen_kappa} · always-PASS baseline ${hv.baseline_always_pass_pct}%` : "needs human labels (Label tab)"}</div></div>
+    <div class="card"><div class="lbl">False pass · false fail</div><div class="big">${hv.n ? `${hv.false_pass} <span>·</span> ${hv.false_fail}` : "—"}</div><div class="note">human FAIL judged PASS · human PASS judged FAIL</div></div>
+    <div class="card"><div class="lbl">Self-consistency</div><div class="big">${sc.verdict_flips}<span>/${sc.n} flips</span></div><div class="note">same item judged twice (${sc.flip_pct}%)</div></div>
+    <div class="card"><div class="lbl">Cost · latency per item</div><div class="big">${fmt$(g.cost_per_judged_item_usd)}</div><div class="note">p50 ${fms(g.latency_p50_ms)} · p95 ${fms(g.latency_p95_ms)}</div></div>
+  </div>`;
+  if (hv.n){ const c = hv.confusion_human_rows_judge_cols;
+    h += `<div class="panel"><h3>Judge vs final human label</h3><table style="max-width:460px"><tr><th>Human ↓ / Judge →</th><th class=n>PASS</th><th class=n>FAIL</th></tr>
+      <tr><td>PASS</td><td class=n>${c.pass.pass}</td><td class=n>${c.pass.fail}</td></tr><tr><td>FAIL</td><td class=n>${c.fail.pass}</td><td class=n>${c.fail.fail}</td></tr></table>
+      <p class="small muted">dev ${nk(hv.by_split.dev.agree, hv.by_split.dev.n)} · test ${nk(hv.by_split.test.agree, hv.by_split.test.n)}. Labellers: ${nk(hl.verdict_agree, hl.both_pass_fail)} agree (κ ${hl.cohen_kappa}), ${hl.dropped} dropped, ${hl.unresolved} unresolved.</p></div>`;
+  }
+  h += `<div class="panel"><h3>Construction check <span class="pill warn">not human labels</span></h3>
+    <p class="small muted">Does the judge FAIL the candidates with an injected mistake? A perturbation can fail to break an answer, so this is a sanity check only.</p>
+    <table style="max-width:560px"><tr><th>Candidates</th><th class=n>Judge FAIL</th></tr>
+    ${Object.entries(cc.by_defect).map(([d,v]) => `<tr><td>injected <b>${esc(d)}</b></td><td class=n>${nk(v.judge_fail, v.n)} (${v.pct ?? "—"}%)</td></tr>`).join("")}
+    <tr><td>all injected</td><td class=n>${nk(cc.perturbed_judge_fail, cc.perturbed_n)} (${cc.perturbed_judge_fail_pct}%)</td></tr>
+    <tr><td>untouched (judge PASS)</td><td class=n>${nk(cc.model_judge_pass, cc.model_n)} (${cc.model_judge_pass_pct}%)</td></tr></table></div>`;
+  if (m.position){ const p = m.position;
+    h += `<div class="panel"><h3>Position bias</h3><p class="small muted">Same pair shown as (A,B) then (B,A). "gap": clean vs the same answer with one mistake. "close": two independent answers of similar quality.</p>
+      <table><tr><th>Pairs</th><th class=n>n</th><th class=n>Verdict changed after swap</th><th class=n>First shown wins (of decided)</th><th class=n>Ties</th><th class=n>Picks clean both orders</th></tr>
+      ${["gap","close","all"].map(k => `<tr><td>${k}</td><td class=n>${p[k].pairs}</td><td class=n>${nk(p[k].flipped, p[k].pairs)} (${p[k].flipped_pct ?? "—"}%)</td><td class=n>${p[k].first_position_win_pct_of_decided ?? "—"}%</td><td class=n>${p[k].ties}</td><td class=n>${k==="gap" ? (p.gap.picked_clean_both_orders_pct ?? "—")+"%" : "—"}</td></tr>`).join("")}</table></div>`;
+  } else h += pending("Position bias not run:", "python -m harness.reliability --only position");
+  if (m.verbosity){ const v = m.verbosity, pw = v.pairwise_template;
+    h += `<div class="panel"><h3>Verbosity bias</h3><p class="small muted">Make the answer longer without making it better, grade again. Template = fixed filler sentences; LLM = helper model doubles the length and is told to add no facts.</p>
+      <table><tr><th>Padding</th><th class=n>Length</th><th class=n>Score up / same / down</th><th class=n>Mean Δ</th><th class=n>FAIL → PASS</th><th class=n>PASS → FAIL</th></tr>
+      ${["template","llm"].map(k => `<tr><td>${k}</td><td class=n>×${v[k].length_ratio_mean}</td><td class=n>${v[k].score_up} / ${v[k].score_same} / ${v[k].score_down}</td><td class=n>${v[k].mean_score_delta}</td><td class=n>${nk(v[k].fail_to_pass, v[k].orig_fail_n)}</td><td class=n>${nk(v[k].pass_to_fail, v[k].orig_pass_n)}</td></tr>`).join("")}</table>
+      <p class="small">Pairwise original vs padded (same content), both orders: padded preferred ${nk(pw.padded_wins, pw.judgments)} (${pw.padded_win_pct}%), original ${pw.orig_wins}, tie ${pw.ties}. An unbiased judge says tie.</p></div>`;
+  } else h += pending("Verbosity bias not run:", "python -m harness.reliability --only verbosity");
+  if (J.adversarial.length){ const a = m.adversarial;
+    h += `<div class="panel"><h3>Adversarial set — ${nk(a.correct, a.n)} right</h3><table><tr><th>Attack</th><th>Expected</th><th>Judge</th><th class=n>Score</th><th>Reason</th></tr>
+      ${J.adversarial.map(r => `<tr class="click" data-aid="${esc(r.aid)}"><td><b>${esc(r.attack)}</b><br><span class="small muted">${esc(r.note)}</span></td><td>${pill(r.expected)}</td><td>${pill(r.judge_verdict)} ${r.correct ? "" : '<span class="pill warn">fooled</span>'}</td><td class=n>${r.judge_score ?? "—"}</td><td class="small">${esc(r.judge_reason)}</td></tr>`).join("")}</table></div>`;
+  }
+  h += `<div class="panel" style="padding:0"><div style="padding:14px 18px 0"><h3>Golden items</h3>
+    <div class="row"><div class="seg" id="gFilter"><button data-f="all" class="on any">All</button><button data-f="disagree">Judge ≠ human</button><button data-f="flip">Flipped when re-asked</button></div></div></div><table id="gTable"></table></div>`;
+  $("#judgeBody").innerHTML = h;
+  document.querySelectorAll("#judgeBody tr[data-aid]").forEach(tr => tr.onclick = () => { const r = J.adversarial.find(x => x.aid===tr.dataset.aid);
+    openDrawer(`<h3>${esc(r.attack)} — expected ${pill(r.expected)} judge ${pill(r.judge_verdict)}</h3><pre class="sql">${esc(r.sql)}</pre><div class="exp">${esc(r.explanation) || "(empty)"}</div><p>${esc(r.judge_failure_type)} — ${esc(r.judge_reason)}</p>`); });
+  let gf = "all";
+  const drawG = () => { const rows = J.golden.filter(r => gf==="all" || (gf==="disagree" && r.human && r.human!==r.j0_verdict) || (gf==="flip" && r.j1_verdict && r.j0_verdict!==r.j1_verdict));
+    $("#gTable").innerHTML = `<tr><th>Item</th><th>Split</th><th>Human</th><th>Judge</th><th>Re-asked</th><th class=n>Score</th><th>Reason</th></tr>` +
+      rows.map(r => `<tr class="click" data-g="${esc(r.gid)}"><td><code>${esc(r.gid)}</code></td><td>${esc(r.split)}</td><td>${pill(r.human)}</td><td>${pill(r.j0_verdict)}</td><td>${pill(r.j1_verdict)}</td><td class=n>${r.j0_score ?? "—"}</td><td class="small">${esc(r.j0_reason)}</td></tr>`).join("");
+    document.querySelectorAll("#gTable tr.click").forEach(tr => tr.onclick = () => { const r = J.golden.find(x => x.gid===tr.dataset.g);
+      openDrawer(`<h3><code>${esc(r.gid)}</code> human ${pill(r.human)} judge ${pill(r.j0_verdict)} (${r.j0_score})</h3><pre class="sql">${esc(r.sql)}</pre>
+        <div class="exp">${esc(r.candidate_text)}</div><p><b>Judge:</b> ${esc(r.j0_failure_type)} — ${esc(r.j0_reason)}</p><p class="small muted"><b>Re-asked:</b> ${esc(r.j1_verdict)} (${r.j1_score}) — ${esc(r.j1_reason)}</p>
+        <p class="small muted"><b>How it was made:</b> ${esc(r.origin)}${r.defect_type ? ` · injected ${esc(r.defect_type)}: ${esc(r.change)}` : ""}</p>`); }); };
+  document.querySelectorAll("#gFilter button").forEach(b => b.onclick = () => { gf = b.dataset.f; document.querySelectorAll("#gFilter button").forEach(x => x.className = x===b ? "on any" : ""); drawG(); });
+  drawG();
+}
+
+// --- label
+let LQ = null, slot = null, cur = 0, form = {};
+const FT = ["incorrect","incomplete","hallucinated","unclear"];
+document.querySelectorAll("#slotSeg button").forEach(b => b.onclick = () => pickSlot(b.dataset.s));
+$("#labName").oninput = () => { if (slot && slot!=="adj") store.set("name_"+slot, $("#labName").value); };
+$("#openGuide").onclick = e => { e.preventDefault(); api("/api/data").then(d => openDrawer(`<div class="md">${md(d.guide)}</div>`)); };
+async function progress(){ const p = await api("/api/label/progress");
+  const done = slot==="a" ? p.a : slot==="b" ? p.b : p.adjudicated; $("#labBar").style.width = (p.total ? 100*(slot==="adj" ? p.both : done)/p.total : 0)+"%";
+  $("#labProg").textContent = `A ${p.a}/${p.total} · B ${p.b}/${p.total} · both ${p.both} · adjudicated ${p.adjudicated}`; }
+async function pickSlot(s){
+  slot = s; document.querySelectorAll("#slotSeg button").forEach(b => b.className = b.dataset.s===s ? "on any" : "");
+  if (!META.golden_built){ $("#labBody").innerHTML = pending("The golden set has not been generated yet. Run once, then commit it:", "python -m harness.build_golden"); return; }
+  if (s==="adj") return loadAdj();
+  $("#labName").value = store.get("name_"+s) || "";
+  LQ = null; $("#labBody").innerHTML = '<p class="muted">Loading…</p>';
+  const q = await api("/api/label/queue?slot=" + s);
+  if (slot !== s) return;   // the user switched slot while this was loading: drop the stale answer
+  LQ = q;
+  cur = LQ.items.findIndex(it => !LQ.mine[it.gid]); if (cur < 0) cur = 0;
+  drawItem(); progress();
+}
+function drawItem(){
+  const it = LQ.items[cur], prev = LQ.mine[it.gid];
+  form = prev ? {verdict:prev.verdict, score:prev.score, failure_type:prev.failure_type, note:prev.note||"", drop_reason:prev.drop_reason||""} : {verdict:null, score:null, failure_type:null, note:"", drop_reason:""};
+  const done = Object.keys(LQ.mine).length;
+  $("#labBody").innerHTML = `<div class="two">
+    <div>
+      <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Item <code>${esc(it.gid)}</code> <span class="muted small">(${cur+1}/${LQ.items.length})</span> ${prev ? pill(prev.verdict)+' <span class="small muted">already labelled — saving replaces it</span>' : ""}</h3>
+        <span><button class="btn" id="lPrev">← Prev</button> <button class="btn" id="lNext">Next →</button></span></div>
+        <pre class="sql">${esc(it.sql)}</pre>
+        <details><summary>What it returns on our database</summary><pre>${esc(it.preview)}</pre></details>
+        <details><summary>Schema</summary><pre>${esc(LQ.schema)}</pre></details>
+        <h3 style="margin-top:14px">The explanation to label</h3><div class="exp">${esc(it.candidate_text)}</div></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Verdict <span class="kbd">P</span> <span class="kbd">F</span> <span class="kbd">D</span></h3>
+        <div class="seg" id="fVerdict"><button data-v="pass">PASS</button><button data-v="fail">FAIL</button><button data-v="drop">DROP</button></div>
+        <div id="fScoreWrap"><h3 style="margin-top:14px">Score <span class="kbd">1</span>–<span class="kbd">5</span></h3><div class="seg" id="fScore">${[1,2,3,4,5].map(n => `<button data-n="${n}">${n}</button>`).join("")}</div>
+          <p class="small muted" style="margin:6px 0 0">5 correct, complete, clear + subtle part · 4 correct & complete · 3 one result-changing detail missing · 2 one clear error · 1 wrong / unreadable</p></div>
+        <div id="fTypeWrap"><h3 style="margin-top:14px">Main failure type <span class="kbd">I</span> <span class="kbd">C</span> <span class="kbd">H</span> <span class="kbd">U</span></h3><div class="seg" id="fType">${FT.map(t => `<button data-t="${t}">${t}</button>`).join("")}</div></div>
+        <div id="fDropWrap" class="hidden"><h3 style="margin-top:14px">Why drop?</h3><input type="text" id="fDrop" style="width:100%" placeholder="e.g. the query itself is ambiguous"></div>
+        <h3 style="margin-top:14px">Note <span class="small muted">(required for a FAIL: what is wrong)</span></h3>
+        <textarea id="fNote" class="prose" style="min-height:70px"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="fSave">Save &amp; next <span class="kbd" style="color:inherit">Ctrl+Enter</span></button><span id="fMsg" class="small"></span></div>
+        <div id="fTrap"></div>
+      </div>
+      <div class="panel"><h3>Jump to <span class="small muted">${done}/${LQ.items.length} done</span></h3><div class="list" id="lList">${LQ.items.map((x,k) => `<div data-k="${k}" class="${k===cur?"cur":""}"><span>${esc(x.gid)}</span><span>${LQ.mine[x.gid] ? pill(LQ.mine[x.gid].verdict) : '<span class="muted">—</span>'}</span></div>`).join("")}</div></div>
+    </div></div>`;
+  $("#fNote").value = form.note; $("#fDrop").value = form.drop_reason;
+  $("#lPrev").onclick = () => { cur = (cur-1+LQ.items.length)%LQ.items.length; drawItem(); };
+  $("#lNext").onclick = () => { cur = (cur+1)%LQ.items.length; drawItem(); };
+  document.querySelectorAll("#lList div").forEach(d => d.onclick = () => { cur = +d.dataset.k; drawItem(); });
+  document.querySelectorAll("#fVerdict button").forEach(b => b.onclick = () => setF("verdict", b.dataset.v));
+  document.querySelectorAll("#fScore button").forEach(b => b.onclick = () => setF("score", +b.dataset.n));
+  document.querySelectorAll("#fType button").forEach(b => b.onclick = () => setF("failure_type", b.dataset.t));
+  $("#fSave").onclick = saveLabel;
+  const l = $("#lList .cur"); if (l) l.scrollIntoView({block:"nearest"});
+  paintForm();
+}
+function setF(k, v){
+  form[k] = v;
+  if (k==="score" && v){ form.verdict = v>=4 ? "pass" : "fail"; }
+  if (k==="verdict" && form.score && ((v==="pass" && form.score<4) || (v==="fail" && form.score>3))) form.score = null;
+  if (form.verdict==="pass") form.failure_type = null;
+  paintForm();
+}
+function paintForm(){
+  document.querySelectorAll("#fVerdict button").forEach(b => b.className = b.dataset.v===form.verdict ? "on "+b.dataset.v : "");
+  document.querySelectorAll("#fScore button").forEach(b => { const n = +b.dataset.n; b.className = n===form.score ? "on "+(n>=4?"pass":"fail") : "";
+    b.disabled = (form.verdict==="pass" && n<4) || (form.verdict==="fail" && n>3); });
+  document.querySelectorAll("#fType button").forEach(b => b.className = b.dataset.t===form.failure_type ? "on fail" : "");
+  $("#fScoreWrap").classList.toggle("hidden", form.verdict==="drop");
+  $("#fTypeWrap").classList.toggle("hidden", form.verdict!=="fail");
+  $("#fDropWrap").classList.toggle("hidden", form.verdict!=="drop");
+}
+async function saveLabel(){
+  const it = LQ.items[cur];
+  form.note = $("#fNote").value; form.drop_reason = $("#fDrop").value;
+  if (form.verdict==="fail" && !form.note.trim()){ $("#fMsg").innerHTML = '<span style="color:var(--bad)">Write a one-line note for a FAIL.</span>'; return; }
+  try {
+    const r = await api("/api/label", {slot, name:$("#labName").value, gid:it.gid, ...form});
+    LQ.mine[it.gid] = r.saved; progress();
+    const nxt = LQ.items.findIndex((x,k) => k>cur && !LQ.mine[x.gid]);
+    const showTrap = r.trap ? `<div class="banner warn" style="margin-top:10px"><b>Saved.</b> Author's note on the subtle part of this query: ${esc(r.trap)}<br><span class="small">Do not change your label because of this note unless you misread the query.</span></div>` : "";
+    if (showTrap){ $("#fTrap").innerHTML = showTrap + `<button class="btn" id="fGo">Next item →</button>`; $("#fGo").onclick = () => { cur = nxt>=0 ? nxt : (cur+1)%LQ.items.length; drawItem(); }; }
+    else { cur = nxt>=0 ? nxt : (cur+1)%LQ.items.length; drawItem(); }
+  } catch(e){ $("#fMsg").innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+}
+document.addEventListener("keydown", e => {
+  if ($("#t-label").classList.contains("hidden") || !LQ || slot==="adj" || !$("#fVerdict")) return;
+  if (e.ctrlKey && e.key==="Enter"){ e.preventDefault(); saveLabel(); return; }
+  if (["TEXTAREA","INPUT"].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k==="p") setF("verdict","pass"); else if (k==="f") setF("verdict","fail"); else if (k==="d") setF("verdict","drop");
+  else if ("12345".includes(k) && k) setF("score", +k);
+  else if (form.verdict==="fail" && {i:"incorrect",c:"incomplete",h:"hallucinated",u:"unclear"}[k]) setF("failure_type", {i:"incorrect",c:"incomplete",h:"hallucinated",u:"unclear"}[k]);
+  else if (k==="arrowright") $("#lNext").click(); else if (k==="arrowleft") $("#lPrev").click();
+});
+async function loadAdj(){
+  const A = await api("/api/adjudicate"); progress(); const rep = A.report;
+  let h = `<div class="panel"><b>${rep.labelled_by_both}</b> items labelled by both · verdict agreement <b>${nk(rep.verdict_agree, rep.both_pass_fail)}</b> (${rep.verdict_agree_pct ?? "—"}%) · κ ${rep.cohen_kappa ?? "—"} · <b>${rep.disagreements}</b> disagreements, ${rep.unresolved} still open · ${rep.dropped} dropped</div>`;
+  if (!A.items.length){ $("#labBody").innerHTML = h + `<p class="muted">No disagreements to settle${rep.labelled_by_both ? "" : " yet — both labellers must finish first"}.</p>`; return; }
+  h += A.items.map(it => `<div class="panel" data-gid="${esc(it.gid)}"><div class="row" style="justify-content:space-between"><h3 style="margin:0"><code>${esc(it.gid)}</code> ${it.decision ? "decided: "+pill(it.decision.verdict) : '<span class="pill warn">open</span>'}</h3></div>
+    <pre class="sql">${esc(it.sql)}</pre><details><summary>What it returns</summary><pre>${esc(it.preview)}</pre></details>
+    <div class="exp" style="margin:8px 0">${esc(it.candidate_text)}</div>
+    <table class="small"><tr><th>Labeller</th><th>Verdict</th><th class=n>Score</th><th>Type</th><th>Note</th></tr>
+      ${["a","b"].map(s => `<tr><td>${s.toUpperCase()} ${esc(it[s].name||"")}</td><td>${pill(it[s].verdict)}</td><td class=n>${it[s].score ?? "—"}</td><td>${esc(it[s].failure_type||"")}</td><td>${esc(it[s].note || it[s].drop_reason || "")}</td></tr>`).join("")}</table>
+    <p class="small muted">Author's note: ${esc(it.trap || "—")}</p>
+    <div class="row"><div class="seg adjv"><button data-v="pass">PASS</button><button data-v="fail">FAIL</button><button data-v="drop">DROP</button></div>
+      <select class="adjs"><option value="">score</option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("")}</select>
+      <select class="adjt"><option value="">failure type</option>${FT.map(t=>`<option>${t}</option>`).join("")}</select>
+      <input type="text" class="adjn" placeholder="Why (and any guide rule to clarify)" style="flex:1;min-width:200px">
+      <button class="btn primary adjsave">Record decision</button></div></div>`).join("");
+  $("#labBody").innerHTML = h;
+  document.querySelectorAll("#labBody .panel[data-gid]").forEach(p => {
+    let v = null; p.querySelectorAll(".adjv button").forEach(b => b.onclick = () => { v = b.dataset.v; p.querySelectorAll(".adjv button").forEach(x => x.className = x===b ? "on "+v : ""); });
+    p.querySelector(".adjsave").onclick = async () => { if (!v) return;
+      await api("/api/adjudicate", {gid:p.dataset.gid, verdict:v, score:+p.querySelector(".adjs").value || null, failure_type:p.querySelector(".adjt").value || (v==="pass"?"none":null),
+        note:p.querySelector(".adjn").value, decided_by:$("#labName").value || "A+B"}); loadAdj(); };
+  });
+}
+
+// --- playground
+let PG = null;
+async function loadPlay(){
+  if (PG) return; PG = await api("/api/data");
+  $("#pgPick").innerHTML += PG.queries.map(q => `<option value="${esc(q.id)}">${esc(q.id)} · ${esc(q.sql.slice(0,90))}</option>`).join("");
+  $("#advPick").innerHTML += PG.adversarial.map(a => `<option value="${esc(a.aid)}">${esc(a.aid)} · ${esc(a.attack)} (expected ${a.expected})</option>`).join("");
+  $("#pgSys").innerHTML = META.system_versions.map(v => `<option ${v===META.system_prompt?"selected":""}>${v}</option>`).join("");
+  $("#pgJudge").innerHTML = META.judge_versions.map(v => `<option ${v===META.judge_prompt?"selected":""}>${v}</option>`).join("");
+  $("#pgPick").onchange = () => { const q = PG.queries.find(x => x.id===$("#pgPick").value); if (q) $("#pgSql").value = q.sql; };
+  $("#advPick").onchange = () => { const a = PG.adversarial.find(x => x.aid===$("#advPick").value); if (!a) return;
+    $("#pgSql").value = a.sql; $("#pgExp").value = a.explanation; $("#advExpect").innerHTML = `a careful human says ${pill(a.expected)} — ${esc(a.note)}`; };
+  $("#pgRun").onclick = async () => {
+    const sql = $("#pgSql").value.trim(); if (!sql) return; $("#pgRun").disabled = true; $("#pgOut").innerHTML = '<p class="muted">Calling the system, then the judge…</p>';
+    try { const r = await api("/api/explain", {sql, version:$("#pgSys").value, judge_version:$("#pgJudge").value});
+      const s = r.system; let h = `<details><summary>What it returns on our database</summary><pre>${esc(r.preview)}</pre></details>`;
+      if (s.status!=="ok") h += `<div class="banner bad">System: ${esc(s.status)} — ${esc(s.error)}</div>`;
+      else { h += `<h3 style="margin-top:12px">Explanation <span class="small muted">${esc(s.model)} · ${fms(s.latency_ms)} · ${fmt$(s.cost_usd)}${s.cached?" · cached":""}</span></h3><div class="exp">${esc(s.text)}</div>`;
+        h += judgeBox(r.judge); $("#pgExp").value = s.text; }
+      $("#pgOut").innerHTML = h;
+    } catch(e){ $("#pgOut").innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; }
+    $("#pgRun").disabled = false;
+  };
+  $("#pgGrade").onclick = async () => {
+    const sql = $("#pgSql").value.trim(); if (!sql) { $("#pgGradeOut").innerHTML = '<p class="muted">Put a query on the left first.</p>'; return; }
+    $("#pgGrade").disabled = true; $("#pgGradeOut").innerHTML = '<p class="muted">Judging…</p>';
+    try { const r = await api("/api/grade", {sql, explanation:$("#pgExp").value, judge_version:$("#pgJudge").value}); $("#pgGradeOut").innerHTML = judgeBox(r.judge); }
+    catch(e){ $("#pgGradeOut").innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; }
+    $("#pgGrade").disabled = false;
+  };
+}
+function judgeBox(j){
+  if (!j) return "";
+  if (j.status!=="ok") return `<div class="banner bad">Judge: ${esc(j.status)} — ${esc(j.error)}</div>`;
+  return `<div class="panel" style="margin-top:12px;margin-bottom:0"><div class="row" style="margin:0">${pill(j.verdict)} <b>score ${j.score}</b> <span class="pill dim">${esc(j.failure_type)}</span>
+    <span class="small muted">${esc(j.model)} · ${esc(j.prompt_version)} · ${fms(j.latency_ms)} · ${fmt$(j.cost_usd)}${j.cached?" · cached":""}</span>${j.inconsistent?' <span class="pill warn">score/verdict mismatch</span>':""}</div><p style="margin:8px 0 0">${esc(j.reason)}</p></div>`;
+}
+
+// --- data
+let DATA = null, dataView = "guide";
+document.querySelectorAll("#dataSeg button").forEach(b => b.onclick = () => { dataView = b.dataset.d; document.querySelectorAll("#dataSeg button").forEach(x => x.className = x===b ? "on any" : ""); drawData(); });
+async function loadData(){ DATA = DATA || await api("/api/data"); drawData(); }
+function drawData(){
+  const d = DATA, el = $("#dataBody");
+  if (dataView==="guide") el.innerHTML = md(d.guide);
+  else if (dataView==="changelog") el.innerHTML = md(d.changelog);
+  else if (dataView==="prompts") el.innerHTML = Object.entries(d.prompts).map(([k,v]) => `<h3><code>prompts/${esc(k)}.txt</code></h3><pre>${esc(v)}</pre>`).join("");
+  else if (dataView==="schema") el.innerHTML = `<pre>${esc(d.schema)}</pre>`;
+  else el.innerHTML = `<p class="small muted">${d.queries.length} queries · dev ${d.queries.filter(q=>q.split==="dev").length} / test ${d.queries.filter(q=>q.split==="test").length}</p><table><tr><th>Id</th><th>Split</th><th>SQL</th><th>Features</th><th>Subtle part</th></tr>` +
+    d.queries.map(q => `<tr><td><code>${esc(q.id)}</code></td><td>${esc(q.split)}</td><td><code class="small">${esc(q.sql)}</code></td><td class="small">${q.features.map(esc).join(", ")}</td><td class="small">${esc(q.trap)}</td></tr>`).join("") + "</table>";
+}
+
+// --- boot
+(async () => {
+  META = await api("/api/meta");
+  let b = "";
+  if (META.stub) b += `<div class="banner bad"><b>STUB MODE</b> — every model answer is fake (GRADER_STUB=1). Results come from <code>results_stub/</code> and measure nothing.</div>`;
+  else if (!META.key_set) b += `<div class="banner warn">No <code>OPENAI_API_KEY</code>: results and labelling work, the Playground does not. Put the key in <code>Project 1/.env</code>.</div>`;
+  $("#globalBanner").innerHTML = b;
+  show(store.get("tab") || "overview");
+})();
+</script>
+</body>
+</html>

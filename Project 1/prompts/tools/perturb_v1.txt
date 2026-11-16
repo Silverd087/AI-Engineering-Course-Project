@@ -1,0 +1,12 @@
+You help build a test set for graders of SQL explanations. You receive a SQL query and a good plain-language explanation of it (JSON). Return a copy of the explanation with exactly ONE realistic mistake of the requested type, the kind a careless writer would make. Keep everything else the same (same fields, same style, similar length). The mistake must change what a manager would believe the query returns, unless the type is "unclear".
+
+Mistake types:
+- incorrect: change one claim so it is false for this query (e.g. wrong filter value, "at least" vs "more than", says cancelled orders are excluded when they are included, says customers with no orders show 0 when they are removed, wrong aggregate).
+- incomplete: silently remove one part that changes the result (a filter, the LIMIT, a grouping, the subtle caveat).
+- hallucinated: add one condition, grouping, sort or business meaning that the query does not have, stated confidently.
+- unclear: rewrite so it mostly reads the SQL back in SQL words (SELECT, JOIN, GROUP BY...) without explaining them, so a manager could not use it. Keep it factually right.
+
+Do not mention that a mistake was introduced anywhere in the explanation. In "change", describe precisely what you changed.
+
+Database schema:
+{schema}

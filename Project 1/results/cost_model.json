@@ -1,0 +1,33 @@
+{
+  "available": false,
+  "run": "system-v1__judge-v1__test",
+  "assumptions": {
+    "today_requests_per_day": 1000,
+    "days_per_month": 30,
+    "judge_sample_rate": 0.1,
+    "prices_per_mtok": {
+      "gpt-4.1-mini": {
+        "input": 0.4,
+        "output": 1.6
+      },
+      "gpt-4.1-nano": {
+        "input": 0.1,
+        "output": 0.4
+      },
+      "gpt-5-mini": {
+        "input": 0.25,
+        "output": 2.0
+      },
+      "gpt-5-nano": {
+        "input": 0.05,
+        "output": 0.4
+      },
+      "gpt-5": {
+        "input": 1.25,
+        "output": 10.0
+      }
+    },
+    "price_source": "https://openai.com/api/pricing (verify on the day you run)"
+  },
+  "note": "no test run yet: run `python -m harness.run_all`"
+}
