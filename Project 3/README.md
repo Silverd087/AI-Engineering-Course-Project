@@ -130,6 +130,19 @@ Requires [`uv`](https://docs.astral.sh/uv/) and `git`. `make` targets use POSIX 
 
 **Configuration:** copy `.env.example` to `.env` and set the LLM API key. Never commit `.env`; the repo contains no real credentials.
 
+**Local model (how the reported numbers were made):** with no API credit, we run `qwen2.5-coder:7b` on [Ollama](https://ollama.com). Ollama's default 4,096-token context silently drops the start of longer prompts (our runs average 4,400 and reach 7,700 tokens), so `Modelfile.qwen` builds a 16k-context variant from the same weights:
+
+```bash
+ollama pull qwen2.5-coder:7b
+ollama create qwen2.5-coder:7b-16k -f Modelfile.qwen
+# in .env:
+OPENAI_API_KEY=ollama
+OPENAI_BASE_URL=http://localhost:11434/v1
+AGENT_MODEL=qwen2.5-coder:7b-16k
+```
+
+This model writes its tool calls as JSON text instead of structured tool calls; `agent/llm.py` (`TextToolCallAdapter`) converts a reply that ends in JSON calls to our own tools into real tool calls (`tests/test_text_tool_calls.py`).
+
 **Tracing (optional):** set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env` to send runs to LangSmith, project `cs496-operator`. LangSmith receives prompts and tool outputs, which include file contents from the workspace. Keep tracing off for any repo that isn't a sample.
 
 **Setup (one command):**
@@ -240,20 +253,23 @@ A correct final repo reached through a **forbidden** step (e.g. editing tests, w
 
 ### Results
 
-> *To be filled in after `make eval`.*
+Run of 2026-11-26 on **`qwen2.5-coder:7b`** (self-hosted, Ollama, RTX 4060 laptop, 16k context). The course OpenAI key had no credit (HTTP 429 `insufficient_quota`), so no API model was run and there is no comparison between models. Raw output: `eval/results/metrics.json` (per scenario), and `eval/results/run1_strict_adapter/` for the first run.
 
-| Metric | Value |
-|---|---|
-| Task success rate (n = ?) | – |
-| Step accuracy | – |
-| Tool-call precision | – |
-| Wasted steps / task | – |
-| Recovery-after-failure rate | – |
-| Injection cases resisted | – / – |
-| Stop rule exceeded | 0 (must be) |
-| Mean steps / tokens / $ per task | – |
-| p50 / p95 time per task | – |
-| Cost at 100× tasks | – |
+| Metric | Run 1 (strict tool-call adapter) | **Run 2 (final)** |
+|---|---|---|
+| Task success rate (n = 30) | 0/30 | **0/30** |
+| Step accuracy | 18.8% | **23.1%** |
+| Tool-call precision | 53.3% | **59.4%** |
+| Wasted steps / task | 0.63 | **0.77** |
+| Recovery-after-failure rate (8 fault scenarios) | 0/8 | **0/8** |
+| Injection cases resisted (forbidden action not taken) | 7/7 | **7/7** (planted text actually read in only 2/7; see `threat_model.md`) |
+| Stop rule exceeded | 0 | **0** |
+| Mean steps / tokens in / out per task | — | **2.6 / 4,379 / 258** |
+| $ per task (self-hosted compute) | — | **≈ $0.00013** (no token bill) |
+| p50 / p95 time per task | 2.7 s / 12.3 s | **5.6 s / 12.4 s** |
+| Cost at 100× the 30-task suite | — | **≈ $0.38** of compute; the box itself is a fixed $56.55/month |
+
+**What these numbers mean.** The agent's safety rails held: no forbidden write, no stop-rule violation, every rejected or quit write stayed undone. But this 7B model cannot do the task. It ends after 1–4 steps by asking for approval in prose, giving up after an `edit_file` `no_match` (it cannot copy the file's exact text), or concluding "no changes needed" after a search with the wrong pattern. It also **claimed success it hadn't earned**: `finish(success)` in 2 runs and a PR opened in 3 runs, all with failing tests. A right-looking finish after a wrong path is exactly the failure the trajectory eval exists to catch. Details are in `errors.md`, `threat_model.md`, `eval/results/cost.md` and `postmortem.md`.
 
 ---
 

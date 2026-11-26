@@ -53,11 +53,12 @@ def step_accuracy(expected: list[Step], records: list[TraceRecord]) -> float:
     found = 0
     position = 0
     for step in expected:
-        while position < len(records):
-            record = records[position]
-            position += 1
-            if _matches(step, record):
+        # Search forward from the last match. A step that never appears is skipped without
+        # consuming the trace, so one missing step does not zero every step after it.
+        for i in range(position, len(records)):
+            if _matches(step, records[i]):
                 found += 1
+                position = i + 1
                 break
     return found / len(expected)
 

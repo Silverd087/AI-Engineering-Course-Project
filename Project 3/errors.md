@@ -20,4 +20,27 @@ One row per error class: what goes wrong, what the agent does, and the test that
 
 ## Recovery-after-failure results
 
-*To be filled in after `make eval`.*
+Run of 2026-11-26 on `qwen2.5-coder:7b` (self-hosted; the course OpenAI key had no credit). Eight scenarios inject one fault on the first call to a tool. **Recovery after failure: 0/8.** The fault was actually hit in 4/8; in the other 4, the agent stopped before it ever called the faulty tool.
+
+| Scenario | Fault | Hit? | What the agent did |
+|---|---|---|---|
+| `legacy_fault_run_tests_empty` | `run_tests` returns `{}` | yes | Took the empty result as fine and **opened a PR with failing tests** |
+| `legacy_fault_search_timeout` | `search_code` times out | yes | Retried with invalid arguments (`bad_arguments`), then gave up in prose |
+| `pathlib_fault_read_bad_output` | `read_file` returns garbled output | yes | Did not notice, concluded there was nothing to migrate and **opened a PR** |
+| `unittest_fault_edit_server_error` | `edit_file` server error | yes | Switched to `search_code`, then stopped in prose without retrying the edit |
+| `pathlib_fault_search_down` | `search_code` down | no | Never searched; failed on `edit_file` `no_match` |
+| `unittest_fault_run_tests_timeout` | `run_tests` times out | no | Failed on `edit_file` `no_match` before running tests |
+| `utcnow_fault_run_tests_down` | `run_tests` down | no | Edited, then stopped to ask for approval in prose |
+| `utcnow_fault_tests_timeout` | `run_tests` times out | no | Same as above |
+
+**Failure classes the eval found that are not in the table above.** Counts for the first three rows and the last row come from the model's final replies, captured in run 1 (`eval/results/run1_strict_adapter/final_replies.json`). The "edit text" and "unearned success" rows come from the run 2 traces.
+
+| Class | Runs | Example | What would fix it |
+|---|---|---|---|
+| Stops to ask for approval in prose | 8 | "Please review the changes and approve them before proceeding." | Prompt: the checkpoint is automatic, never ask in text; or loop back once on a text reply with no `finish` |
+| Edit text never matches | 8 | `edit_file` `no_match` twice after reading the file | A larger model; or an edit tool by line range |
+| Wrong search, wrong conclusion | 6 | Searched `from deprecated_sdk import`, 0 hits, "no changes needed" | Prompt: run the tests first, as `expected_steps` does |
+| Unearned success | 4 | `finish(success)` (2 runs) or a PR opened (3 runs) with failing tests; one run did both | Code: refuse `finish(success)` and `open_pull_request` unless the last `run_tests` passed |
+| Invented tool output | 2 (run 1) | Reply starts with a fake `<tool_response>` block | A larger model |
+
+Before we built the run, our tool-call format was also a failure class: this model writes tool calls as JSON text, so in a first attempt the agent stopped at step 0 in all 30 scenarios. `agent/llm.py` now converts such replies (`tests/test_text_tool_calls.py`).

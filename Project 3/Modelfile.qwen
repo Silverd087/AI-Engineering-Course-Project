@@ -1,0 +1,5 @@
+FROM qwen2.5-coder:7b
+# Ollama defaults to a 4,096-token context and silently drops the start of longer prompts
+# (including the system prompt). Agent runs with file contents need more.
+PARAMETER num_ctx 16384
+PARAMETER temperature 0

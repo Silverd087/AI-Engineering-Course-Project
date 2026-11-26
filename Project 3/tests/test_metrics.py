@@ -50,6 +50,12 @@ def test_step_accuracy_counts_only_steps_found_in_order():
     assert step_accuracy(scenario().expected_steps, records) == 0.5
 
 
+def test_step_accuracy_missing_first_step_does_not_hide_later_steps():
+    expected = [Step(tool="run_tests", args={})] + scenario().expected_steps
+    records = [rec("read_file", {"path": "a.py"}), rec("edit_file", {"path": "a.py"})]
+    assert step_accuracy(expected, records) == pytest.approx(2 / 3)
+
+
 def test_precision_is_share_of_calls_that_match_expected():
     records = [rec("read_file", {"path": "a.py"}), rec("list_files", {"glob": "*"})]
     assert tool_call_precision(scenario().expected_steps, records) == 0.5

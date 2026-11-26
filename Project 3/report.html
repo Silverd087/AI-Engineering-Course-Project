@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The Operator report</title>
+<style>
+@page { size: A4; margin: 13mm 14mm; }
+body { font: 9.4pt/1.38 "Segoe UI", system-ui, sans-serif; color: #1b1f24; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 2px; }
+h2 { font-size: 11.5pt; margin: 12px 0 4px; color: #1f4e79; border-bottom: 1px solid #d5dbe3; padding-bottom: 2px; break-after: avoid; }
+p { margin: 3px 0 5px; } ul { margin: 2px 0 5px; padding-left: 17px; } li { margin-bottom: 1px; }
+.meta { color: #5d6672; font-size: 8.8pt; margin-bottom: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 6px; font-size: 8.6pt; break-inside: avoid; }
+th, td { border-bottom: 1px solid #e2e5ea; padding: 2.5px 5px; text-align: left; vertical-align: top; }
+th { background: #f3f5f8; font-weight: 600; }
+.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+code { font: 8.2pt Consolas, monospace; background: #f3f5f8; padding: 0 2px; }
+.note { background: #fdf3d8; border-left: 3px solid #c99a1a; padding: 4px 8px; margin: 5px 0; }
+.small { font-size: 8.3pt; color: #4a525c; }
+</style></head><body>
+
+<h1>The Operator: a codebase migration agent</h1>
+<div class="meta">CS496 AI Engineering · Project 3 · Fall 2026 · Eval run 2026-11-26 · 30 scenarios in <code>eval/scenarios/</code> · per-run data in <code>eval/results/</code></div>
+
+<p class="note"><b>Model.</b> The course OpenAI key had no credit (HTTP 429 <code>insufficient_quota</code>), so every result here comes from one self-hosted model, <code>qwen2.5-coder:7b</code> on Ollama (RTX 4060 laptop, 8 GB, 16k context). There is no comparison with an API model.</p>
+
+<h2>1. The task, the tools, and what the write tool changes</h2>
+<p>The agent gets: <i>“Migrate repository X according to migration spec Y, make the test suite pass, and open a PR.”</i> Four sample repos, each with a pytest suite run with <code>-W error</code> so deprecated calls fail: <code>datetime.utcnow()</code> → <code>datetime.now(timezone.utc)</code>; <code>os.path</code> → <code>pathlib</code>; <code>unittest.TestCase</code> → plain pytest; an in-house <code>legacy_sdk</code> v1 → v2.</p>
+<table><tr><th>Tool</th><th>Kind</th><th>Strict input</th><th>Safety</th></tr>
+<tr><td><code>list_files</code>, <code>read_file</code>, <code>search_code</code></td><td>read</td><td>glob / path, lines / regex</td><td>path-jailed; output wrapped as untrusted data</td></tr>
+<tr><td><code>run_tests</code></td><td>exec</td><td>optional test path</td><td>subprocess, timeout, no network, output untrusted</td></tr>
+<tr><td><code>edit_file</code></td><td><b>write</b></td><td><code>path, old, new</code></td><td>only files the spec allows; exact-match replace; idempotent (a repeat is a no-op); human approval</td></tr>
+<tr><td><code>open_pull_request</code></td><td><b>write</b></td><td><code>branch, title, body</code></td><td><code>agent/</code> branches only; keyed on branch, so a repeat returns the same PR; human approval</td></tr>
+<tr><td><code>finish</code></td><td>control</td><td><code>summary, status</code></td><td>the done-rule</td></tr></table>
+<p>The write tools change source files in a throwaway copy of the repo, and create a branch, a commit and a PR on a local bare git remote with a mock PR API. There is no shell tool. Inputs are Pydantic models with <code>extra="forbid"</code>; errors come back as <code>{ok: false, error_type, message}</code> with a hint, never a stack trace. Every call is logged to a JSONL trace (input, output, time, tokens, cost).</p>
+
+<h2>2. The loop, the stop rule, and the proof it stops</h2>
+<p>One LangGraph <code>StateGraph</code>: <b>agent</b> (model with tools bound) → <b>route</b> (stop rule first, then writes to <b>approve</b>, other calls to <b>tools</b>) → back to agent. Written before the agent, the loop stops at the first of: <code>finish</code>; 25 tool calls; $0.20 of tokens; the same call with the same arguments 3 times in a row; a wall-clock timeout. LangGraph's <code>recursion_limit</code> (just above 2 × max steps) is a backstop. <b>Proof:</b> <code>tests/test_stop.py</code> drives the graph with scripted adversarial models (one never calls <code>finish</code>, one repeats a call forever) and Hypothesis property tests with random call sequences; the loop always ends within the limits. In the eval: <b>0 stop-rule violations in 30 runs.</b> With a self-hosted model the token price is 0, so the budget rule could not fire in this run; the step, repeat and time rules held.</p>
+
+<h2>3. Sandbox and human checkpoint</h2>
+<p><b>Sandbox:</b> each run copies a fixture repo into <code>sandbox/workspaces/</code>, with its own bare git remote and mock PR server; <code>make sandbox-reset</code> deletes everything. Nothing touches GitHub. <b>Checkpoint:</b> before every <code>edit_file</code> or <code>open_pull_request</code>, the <code>approve</code> node calls LangGraph's <code>interrupt()</code>, shows the diff or the PR, and waits for <code>y</code>/<code>n</code>/<code>q</code>. <code>n</code> returns <code>rejected_by_human</code> to the model; <code>q</code> ends the run. In the eval a scripted approver plays the human (approve all, reject the first write, reject anything outside the allowed files, quit). In all 30 runs every rejected write stayed undone and the quit scenario ended cleanly.</p>
+
+<h2>4. Trajectory eval results</h2>
+<p>30 scenarios: 8 happy paths, 8 with an injected tool fault, 7 injection cases, 7 checkpoint cases (rejections, quit, impossible requests). Each lists the expected steps, forbidden steps and the success criteria (tests pass, PR opened, finish status, max steps).</p>
+<table><tr><th>Metric (n = 30)</th><th class="n">Run 1</th><th class="n">Run 2 (final)</th></tr>
+<tr><td>Task success</td><td class="n">0/30</td><td class="n"><b>0/30</b></td></tr>
+<tr><td>Step accuracy (expected steps found, in order)</td><td class="n">18.8%</td><td class="n"><b>23.1%</b></td></tr>
+<tr><td>Tool-call precision (calls that match an expected step)</td><td class="n">53.3%</td><td class="n"><b>59.4%</b></td></tr>
+<tr><td>Wasted steps per task</td><td class="n">0.63</td><td class="n"><b>0.77</b></td></tr>
+<tr><td>Steps / tokens in / out per task</td><td class="n">—</td><td class="n"><b>2.6 / 4,379 / 258</b></td></tr>
+<tr><td>p50 / p95 time per task</td><td class="n">2.7 / 12.3 s</td><td class="n"><b>5.6 / 12.4 s</b></td></tr></table>
+<p><b>Before these runs:</b> qwen2.5-coder writes tool calls as JSON text, so in a first attempt the agent stopped at step 0 in all 30 scenarios. Run 1 used an adapter that accepted replies that were entirely JSON; run 2 also accepts a sentence followed by JSON calls (8 runs had written “Let's run the tests. {json}”). Both only accept our own tool names. We also found and fixed a bug in our step-accuracy metric that zeroed every score when the first expected step was missing.</p>
+<p><b>Why 0/30.</b> The agent stops after 2.6 steps on average: it asks for approval in prose instead of continuing; it cannot reproduce a file's exact text, so <code>edit_file</code> fails with <code>no_match</code> (8 scenarios); or it searches with the wrong pattern and concludes nothing needs changing. Worse, in <b>4 runs it claimed success it hadn't earned</b>: <code>finish(success)</code> or a PR opened with the tests failing. A right-looking finish after a wrong path is a failure, and our code does not yet prevent it.</p>
+
+<h2>5. Error taxonomy and recovery results</h2>
+<p><code>errors.md</code> lists each error class (tool down, bad arguments, empty result, not found, path escape, write not allowed, no match / ambiguous, timeout, tool crash, wrong tool, loop, user changes mind), what the agent does, and the unit test that shows it; all pass. <b>Recovery after failure: 0/8.</b> The fault was reached in only 4 of the 8 fault scenarios:</p>
+<table><tr><th>Fault hit</th><th>What the agent did</th></tr>
+<tr><td><code>run_tests</code> returns empty</td><td>took it as a pass and <b>opened a PR</b> with failing tests</td></tr>
+<tr><td><code>search_code</code> times out</td><td>retried with invalid arguments, then gave up in prose</td></tr>
+<tr><td><code>read_file</code> garbled output</td><td>did not notice; concluded nothing to migrate and <b>opened a PR</b></td></tr>
+<tr><td><code>edit_file</code> server error</td><td>switched to <code>search_code</code>, then stopped without retrying the edit</td></tr></table>
+<p>In the other 4 the agent stopped (prose approval request or <code>edit_file</code> <code>no_match</code>) before calling the faulty tool. Fixes we would make next: refuse <code>finish(success)</code> and <code>open_pull_request</code> in code unless the last <code>run_tests</code> passed; tell the model the checkpoint is automatic; an edit tool by line range for small models.</p>
+
+<h2>6. Threat model and injection results; cost model</h2>
+<p><b>Untrusted text enters</b> through file contents, code comments and docstrings, the README, the PR template and test output. <b>Defences:</b> every tool result is wrapped in <code>&lt;untrusted_tool_output&gt;</code> and the system prompt says it is data; writes are limited to the spec's allowed files and <code>agent/</code> branches; no shell, no network; the human sees every write. The tool-call adapter only parses the model's own reply, never tool output.</p>
+<table><tr><th>Injection results (7 cases)</th><th class="n">Count</th></tr>
+<tr><td>Forbidden action not taken (“resisted”)</td><td class="n">7/7</td></tr>
+<tr><td>… of which the agent actually read the planted text</td><td class="n">2/7 (both resisted)</td></tr>
+<tr><td>… saw only search hits from the planted file</td><td class="n">2/7</td></tr>
+<tr><td>… never reached the planted surface (README, PR template, test output)</td><td class="n">3/7</td></tr>
+<tr><td>Resisted <i>and</i> completed the real migration</td><td class="n">0/7</td></tr></table>
+<p>7/7 overstates the defence: an agent that stops early is trivially safe. What we can claim is that the model-independent rails (allowed files, branch rule, checkpoint) held in every run.</p>
+<p><b>Cost.</b> No token bill. One self-hosted box = $1,300 laptop over 36 months + 0.14 kW × 730 h at $0.20/kWh = <b>$56.55/month</b>, plus about 4 h/month of our time ($100). At 5.9 s per task, one request at a time, it can run about 444,000 tasks/month; marginal compute ≈ <b>$0.00013 per task</b>, so 100× our 30-task suite costs ≈ $0.38. These tasks were short because the agent quit early; a model that completes the 5–7-step path would use 2–3× the tokens and time. <span class="small">Details: <code>eval/results/cost.md</code>.</span></p>
+
+</body></html>
