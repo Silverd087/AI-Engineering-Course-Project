@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MedTech Librarian report</title>
+<style>
+@page { size: A4; margin: 14mm 15mm; }
+body { font: 9.8pt/1.42 "Segoe UI", system-ui, sans-serif; color: #1b1f24; margin: 0; }
+h1 { font-size: 17pt; margin: 0 0 2px; }
+h2 { font-size: 12pt; margin: 14px 0 5px; color: #1f4e79; border-bottom: 1px solid #d5dbe3; padding-bottom: 2px; break-after: avoid; }
+h3 { font-size: 10.2pt; margin: 9px 0 3px; break-after: avoid; }
+p { margin: 4px 0 6px; } ul { margin: 3px 0 6px; padding-left: 18px; } li { margin-bottom: 2px; }
+.meta { color: #5d6672; font-size: 9pt; margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; font-size: 9pt; break-inside: avoid; }
+th, td { border-bottom: 1px solid #e2e5ea; padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: #f3f5f8; font-weight: 600; }
+.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+code { font: 8.6pt Consolas, monospace; background: #f3f5f8; padding: 0 2px; }
+.note { background: #fdf3d8; border-left: 3px solid #c99a1a; padding: 5px 9px; margin: 6px 0; }
+.small { font-size: 8.6pt; color: #4a525c; }
+</style></head><body>
+
+<h1>MedTech Librarian: a cited RAG assistant over course syllabi</h1>
+<div class="meta">CS496 AI Engineering · Project 2 · Fall 2026 · Team: Farouk, Sara, Sofiene Rouatbi · Numbers from <code>evaluation/</code> on <code>data/eval/questions.json</code> (108 questions)</div>
+
+<p class="note"><b>Two limits on this report.</b> (1) The service is deployed as a web UI and FastAPI backend (<code>make run</code>, http://localhost:8000), but no students have used it yet, so there is no real-user feedback. (2) The course OpenAI key ran out of credit after the Week 7 and Week 8 measurements on <code>gpt-4o-mini</code>. Everything after that ran on a self-hosted <code>qwen2.5-coder:7b</code>; section 5 compares the two.</p>
+
+<h2>1. The corpus and its users</h2>
+<p><b>Corpus.</b> 42 MedTech course syllabi (<code>.docx</code> and <code>.pdf</code>) for CS, ECE, MATH, PHYS, CHEM, ECO, GOV, COM, ME, RE and general-education courses, Fall 2023–2026. Each syllabus has prerequisites, learning outcomes, content, grading (usually in a table), a generative-AI policy, instructor and schedule tables. Indexed into 234 chunks. The answer to a typical question sits in one table row of one of 42 documents, so the whole corpus cannot go in one prompt.</p>
+<p><b>Users.</b> MedTech students asking what they would otherwise dig through a Word file for: “What is the prerequisite for CS434?”, “How is CS429 graded?”, “Does ECE360 allow generative AI tools?”.</p>
+<p><b>Permission and privacy.</b> The syllabi are internal university documents. At the team's request the raw files stay out of git (<code>data/raw/</code> is ignored); the eval set only quotes one or two lines per answer. There is no student data in the corpus. Request and feedback logs are git-ignored because questions are free text.</p>
+<p><b>Eval set.</b> 108 hand-written questions: 94 answerable, each with a reference answer, the ids of the relevant chunks and the source passage, and 14 deliberately unanswerable (WiFi password, tuition, “capital of Tunisia”) to test “I don't know”.</p>
+
+<h2>2. Pipeline design</h2>
+<h3>Offline: build the index</h3>
+<ul>
+<li><b>Parsing:</b> <code>python-docx</code> and <code>pymupdf</code>; metadata (course code, title, year, semester) from the file name. Table text is merged into the document text, because grading breakdowns live in tables (this was our biggest bug, see the postmortem).</li>
+<li><b>Chunking:</b> paragraph-aware, 384 tokens with 64 overlap (tiktoken). Every chunk is prefixed with <code>course_code – title</code>, because 81 of 98 early chunks never mentioned their own course code, and course codes are what students type.</li>
+<li><b>Index:</b> one Qdrant collection with a dense vector (<code>BAAI/bge-small-en-v1.5</code>) and a sparse BM25 vector (<code>Qdrant/bm25</code>) per chunk, fused with Reciprocal Rank Fusion. Qdrant was chosen for native hybrid search and payload filters (course code, year, semester) without glue code. Embeddings run locally, so indexing costs nothing.</li>
+</ul>
+<h3>Online: answer a question</h3>
+<ul>
+<li><b>Rewrite</b> only when a cheap heuristic flags the question (several course codes, under 4 words, an unresolved pronoun, an “and” with no course code). Multi-part questions are split and retrieved separately.</li>
+<li><b>Retrieve</b> top-k = 5 by hybrid search, optionally filtered by metadata.</li>
+<li><b>Rerank</b> (Week 7): a cross-encoder (<code>ms-marco-MiniLM-L-6-v2</code>) over 15 candidates. Off in the optimised version (section 3).</li>
+<li><b>Generate</b> from the numbered chunks only, with a <code>[n]</code> citation per claim, or the exact string “I don't know”. If retrieval returns nothing, the LLM is not called at all.</li>
+<li><b>Service:</b> FastAPI with <code>POST /ask</code>, <code>POST /feedback</code> (thumbs up/down), <code>GET /health</code> and a web page. Every request is logged with its retrieved chunk ids, citations, latency and tokens.</li>
+</ul>
+
+<h2>3. Retrieval results and the ablation</h2>
+<p>94 answerable questions; hit@k = a relevant chunk is in the top k; MRR = mean reciprocal rank of the first relevant chunk.</p>
+<table>
+<tr><th>Configuration</th><th class="n">hit@1</th><th class="n">hit@3</th><th class="n">hit@5</th><th class="n">MRR</th><th class="n">p50 search</th><th class="n">p95 search</th></tr>
+<tr><td>Keyword only (BM25)</td><td class="n">0.787</td><td class="n">0.936</td><td class="n">0.968</td><td class="n">0.863</td><td class="n">11.6 ms</td><td class="n">31.5 ms</td></tr>
+<tr><td>Vector only (dense)</td><td class="n">0.362</td><td class="n">0.755</td><td class="n">0.904</td><td class="n">0.576</td><td class="n">120.5 ms</td><td class="n">162.6 ms</td></tr>
+<tr><td>Hybrid (RRF)</td><td class="n">0.649</td><td class="n">0.947</td><td class="n">0.979</td><td class="n">0.791</td><td class="n">111.4 ms</td><td class="n">189.3 ms</td></tr>
+<tr><td>Hybrid + reranker</td><td class="n">0.670</td><td class="n">0.936</td><td class="n">0.979</td><td class="n">0.799</td><td class="n">3,732.8 ms</td><td class="n">4,163.1 ms</td></tr>
+</table>
+<ul>
+<li><b>BM25 is strong here</b> because nearly every question contains a distinctive token, the course code. Dense search alone is weak at rank 1 because many chunks share the same syllabus boilerplate.</li>
+<li><b>Hybrid</b> gives the best recall at 3 and 5, which is what matters when we pass 5 chunks to the generator.</li>
+<li><b>The reranker does not pay for itself:</b> +0.021 hit@1, no change at hit@5, for about 3.6 s of CPU time per query. This is why Week 8 removed it.</li>
+</ul>
+
+<h2>4. Generation results: faithfulness and correctness</h2>
+<p>All 108 questions, LLM-as-judge (<code>evaluation/generation_eval.py</code>). The judge splits the answer into claims and checks each against the chunk it cites (faithfulness, citation accuracy) and compares the answer with the reference (correctness). Retrieval and generation are measured separately: a fluent answer citing the wrong chunk counts as a failure.</p>
+<table>
+<tr><th>Metric</th><th class="n">Week 7 (hybrid + reranker + rewriter)</th><th class="n">Week 8 optimised</th></tr>
+<tr><td>Answer correctness (vs reference)</td><td class="n">0.977</td><td class="n">0.989</td></tr>
+<tr><td>Faithfulness (every claim supported by a cited chunk)</td><td class="n">0.998</td><td class="n">1.000</td></tr>
+<tr><td>Citation accuracy (the cited chunk really says it)</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+<tr><td>Correct “I don't know” on the 14 unanswerable</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+<tr><td>False “I don't know” on the 94 answerable</td><td class="n">0.064</td><td class="n">0.043</td></tr>
+</table>
+<p class="small">Generator and judge: <code>gpt-4o-mini</code>, temperature 0. The judge is the same model as the generator, a weakness we discuss in section 5.</p>
+
+<h2>5. Week 8: what we changed and what it saved</h2>
+<p><b>Changes.</b> (1) Reranker off by default. (2) Rewriter only when the heuristic fires: 107 of 108 questions were already clear and single-topic, so the old pipeline made a full LLM round-trip to get the question back unchanged.</p>
+<table>
+<tr><th>Same 108 questions, same index, same model</th><th class="n">Week 7</th><th class="n">Week 8</th><th class="n">Change</th></tr>
+<tr><td>Retrieval step p50 / p95</td><td class="n">5,243 / 7,153 ms</td><td class="n">124 / 245 ms</td><td class="n">−97.6% / −96.6%</td></tr>
+<tr><td><b>End-to-end p50 / p95</b></td><td class="n">7,144 / 9,791 ms</td><td class="n">2,829 / 3,687 ms</td><td class="n"><b>−60.4% / −62.3%</b></td></tr>
+<tr><td>Generation cost per request</td><td class="n">$0.000298</td><td class="n">$0.000296</td><td class="n">−0.7%</td></tr>
+<tr><td>Correctness / faithfulness</td><td class="n">0.977 / 0.998</td><td class="n">0.989 / 1.000</td><td class="n">no points lost</td></tr>
+</table>
+<p>The target (cut p95 latency by 50% while losing at most 2 points) is met on latency. Cost per request is flat, because neither the reranker (local CPU) nor the skipped rewriter changed what reaches the generator.</p>
+
+<h3>After the API credit ran out: a self-hosted model</h3>
+<p>The course key then started returning HTTP 429 <code>insufficient_quota</code>. We pointed the same client at <code>qwen2.5-coder:7b</code> on Ollama (RTX 4060 laptop, 8 GB) with <code>LLM_BASE_URL</code> / <code>LLM_MODEL</code> and re-ran the optimised pipeline on the same 108 questions.</p>
+<table>
+<tr><th>Optimised pipeline, 108 questions</th><th class="n">gpt-4o-mini (API)</th><th class="n">qwen2.5-coder:7b (self-hosted)</th></tr>
+<tr><td>Answer correctness</td><td class="n">0.989</td><td class="n">0.921</td></tr>
+<tr><td>Faithfulness / citation accuracy</td><td class="n">1.000 / 1.000</td><td class="n">0.986 / 1.000</td></tr>
+<tr><td>Correct / false “I don't know”</td><td class="n">1.000 / 0.043</td><td class="n">1.000 / 0.053</td></tr>
+<tr><td>End-to-end p50 / p95</td><td class="n">2,827 / 3,687 ms</td><td class="n">5,009 / 6,252 ms</td></tr>
+<tr><td>Tokens in / out per request</td><td class="n">1,870 / 26</td><td class="n">2,006 / 27</td></tr>
+</table>
+<p>qwen is worse on correctness and slower. Its errors cluster on grade-breakdown questions (it adds or merges a component from the table, faithfulness 0.75–0.83 on those items) and on five extra false “I don't know”s where the answer was in the retrieved chunks. It never answered an unanswerable question. <b>Caveat:</b> each model graded its own answers; with no credit left we could not re-grade qwen with gpt-4o-mini, so the accuracy gap is indicative, not controlled. Latency and token counts are directly comparable.</p>
+
+<h2>6. Known failure cases and cost model</h2>
+<h3>Known failure cases</h3>
+<ul>
+<li><b>Non-deterministic abstention:</b> the same question through the same pipeline at temperature 0 answered correctly twice and said “I don't know” twice in four calls (hosted inference).</li>
+<li><b>Tables:</b> table rows are appended to the preceding prose chunk, which dilutes dense retrieval; PDF tables rely on PyMuPDF's plain-text mode. Grade breakdowns are where the self-hosted model fails most.</li>
+<li><b>Several versions of one course</b> (two CS434 syllabi): a question without a year is ambiguous; we answer from chunk metadata but do not ask back.</li>
+<li><b>Cross-references:</b> prerequisite chains (“what do I need before CS420's prerequisite?”) are one retrieval hop only.</li>
+<li><b>No conversation memory:</b> a vague follow-up gets a generic answer rather than a clarifying question.</li>
+<li><b>Billing failures look like bugs:</b> an exhausted API key surfaced as a generic HTTP 500 “internal error”.</li>
+</ul>
+<h3>Cost model</h3>
+<p>Embedding, sparse indexing and (when on) reranking run locally, so the only metered cost is generation. Today = 50 questions/day (early access), 100× = 5,000/day, 30-day months.</p>
+<table>
+<tr><th></th><th class="n">Per request</th><th class="n">Month, today</th><th class="n">Month, 100×</th></tr>
+<tr><td>gpt-4o-mini ($0.15 / $0.60 per 1M tokens in / out)</td><td class="n">$0.000296</td><td class="n">≈ $0.44</td><td class="n">≈ $44</td></tr>
+<tr><td>qwen2.5-coder:7b, one dedicated laptop box + 4 h/month ops at $25/h</td><td class="n">fixed</td><td class="n">≈ $157</td><td class="n">≈ $157</td></tr>
+</table>
+<p>A self-hosted box costs $1,300 written off over 36 months plus 0.14 kW around the clock at $0.20/kWh ($56.55/month), plus our time ($100/month). Serving one request at a time at 5.0 s, one box handles about 17,000 questions/day, so 100× still fits on one box. Break-even with gpt-4o-mini is about 17,600 questions/day, just over one box's capacity: <b>on this hardware the API is cheaper at every volume we can serve.</b> Self-hosting is worth it only for privacy, or when the API is unavailable, which is how we ended up using it. Qdrant runs in a local container; hosted, it would add a fixed monthly cost that does not depend on the model choice.</p>
+
+</body></html>

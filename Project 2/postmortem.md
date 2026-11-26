@@ -16,16 +16,23 @@ None of these were visible from a code review. They only surfaced by actually in
 
 **LLM non-determinism caused silent, hard-to-reproduce false abstentions.** Calling the exact same question through the exact same pipeline 4 times in a row produced "I don't know" twice and a correct, cited answer twice — at `temperature=0`, with identical retrieved context. This is a known property of hosted LLM inference, not something fixable in this codebase, but it means a single manual test of a question ("it worked when I tried it") is not sufficient evidence that the system handles that question reliably. The eval set's false-IDK rate (6.4%) is a more honest measure than any one spot-check.
 
+**The API credit ran out before the project was finished.** The Week 7 and Week 8 numbers were measured on `gpt-4o-mini`, but the course key then hit `insufficient_quota`, and the service started returning HTTP 500 on every question. The error surfaced as a generic "Internal error answering the question": the service did not tell the user (or us) that the cause was billing, not the pipeline. We added `LLM_BASE_URL` / `LLM_MODEL` so the same client can talk to any OpenAI-compatible server, and re-ran the eval on a self-hosted `qwen2.5-coder:7b`. It works, but it is worse on every axis we measured: correctness 0.921 vs 0.989, p95 6.3 s vs 3.7 s, and more expensive per month at our traffic. We also lost the ability to grade both models with the same judge, because the eval uses the generating model as its judge, so the accuracy comparison is not controlled.
+
+**We have no real users yet.** The brief asks for real users and their feedback. The service (web UI + FastAPI backend) runs, has 👍/👎 buttons and logs every request, but we never put it in front of classmates, and by the time we were ready the API key was empty. We have zero real-user feedback, which means we know how the system does on our 108 questions, not on the questions students actually ask.
+
 ## What we'd do differently
 
 - **Run the full pipeline against real infrastructure before trusting unit-level correctness.** Each module (chunker, repository, retriever, answerer) worked fine in isolation; the integration gaps between them were where the real damage was.
 - **Build the eval set from real parsed content, not from what the corpus is "supposed to" contain.** Several early draft eval questions assumed grading percentages existed in plain text before the table-merge bug was found — the eval set itself would have quietly baked in the same blind spot as the system if it hadn't been built by reading actual chunk dumps.
 - **Treat "adds a standard RAG component" as a hypothesis to test, not a default to ship.** The reranker, in particular, needed a real head-to-head ablation with latency numbers before being trusted as an improvement.
+- **Make the judge a separate setting from the generator.** Grading each model with itself made our own model comparison uncontrolled the moment we had to swap models.
+- **Put it in front of users early, even badly.** Classmates using it in Week 6 would have given us real questions and real feedback; a polished service in Week 8 that nobody used gave us none.
+- **Surface infrastructure failures as what they are.** A 429 `insufficient_quota` should reach the logs and the user as "the model provider is unavailable", not as a generic internal error.
 - **Decide corpus privacy boundaries explicitly, in writing, before building on top of them.** The raw syllabi needed to stay private per team policy; this should be a `.gitignore` decision made deliberately at the start, not discovered as an uncommitted, unexplained change partway through.
 
 ## What's still open
 
-- Public deployment with a URL (local FastAPI service is fully working and tested; hosting platform/credentials are a team decision).
+- Real-user feedback: the service and its feedback buttons work, but no students have used it yet.
 - PDF table extraction (`pdf_parser.py` hardcodes `tables=[]`) — the 2 PDF syllabi happen to work because PyMuPDF's plain-text mode preserves table content inline, but that's not guaranteed for all PDFs.
 - A chunking refinement that keeps table rows as separate, labeled chunks instead of appending them to the preceding prose chunk, to recover the dense-retrieval precision that dropped slightly after the table-merge fix.
 - Multi-hop prerequisite chains (e.g. "what do I need before CS420's prerequisite?") are not resolved — the system answers from one retrieval hop only.

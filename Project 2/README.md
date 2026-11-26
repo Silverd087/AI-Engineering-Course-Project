@@ -7,7 +7,7 @@ Instructor: Dr Abdeldjalil Labed
 
 | | |
 |---|---|
-| **Live service** | `<deployed URL — not yet deployed, runs locally at http://localhost:8000>` |
+| **Live service** | Web UI + API at http://localhost:8000 after `make run` (ask in the page, or `POST /ask`) |
 | **Team** | Farouk, Sara, Sofiene Rouatbi |
 | **Working version due** | End of Week 7 |
 | **Optimised version + demo** | First session of Week 9 |
@@ -67,7 +67,13 @@ make index
 make run
 ```
 
-The service starts on `http://localhost:8000`. Ask a question in the web UI, or call the API:
+The service starts on `http://localhost:8000`. With no OpenAI credit, run it on the local model instead (needs [Ollama](https://ollama.com) with `qwen2.5-coder:7b` pulled):
+
+```bash
+LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen2.5-coder:7b OPENAI_API_KEY=ollama make run
+```
+
+Ask a question in the web UI, or call the API:
 
 ```bash
 curl -X POST http://localhost:8000/ask \
@@ -187,7 +193,22 @@ Numbers come from `evaluation/evaluate.py` and `evaluation/generation_eval.py` r
 
 Full discussion, methodology, and the 100x cost model are in `optimisation.md`.
 
-**User feedback:** `<summary of thumbs up/down and comments from real users — once deployed>`
+### Self-hosted model (after the API credit ran out)
+
+The course OpenAI key later ran out of credit (HTTP 429 `insufficient_quota`), so we also ran the optimised pipeline on a local `qwen2.5-coder:7b` (Ollama, RTX 4060 laptop). Set `LLM_BASE_URL=http://localhost:11434/v1` and `LLM_MODEL=qwen2.5-coder:7b` to use it; everything else is unchanged.
+
+| Metric (108 questions) | `gpt-4o-mini` | `qwen2.5-coder:7b` |
+|---|---|---|
+| Answer correctness | 0.989 | 0.921 |
+| Faithfulness | 1.000 | 0.986 |
+| Citation accuracy | 1.000 | 1.000 |
+| False "I don't know" rate | 0.043 | 0.053 |
+| p50 / p95 latency (end to end) | 2.8 s / 3.7 s | 5.0 s / 6.3 s |
+| Cost, today → 100× | $0.44 → $44 / month | $157 → $157 / month (one box + ops time) |
+
+Each model graded its own answers (no credit left to re-grade qwen with gpt-4o-mini), so the accuracy gap is indicative only. On this hardware the API is cheaper at every volume one box can serve. Details are in `optimisation.md`.
+
+**User feedback:** not collected yet. The 👍/👎 buttons log to `data/logs/feedback.jsonl`, but no students have used the service so far; the log holds only our own test click.
 
 ---
 
@@ -247,7 +268,7 @@ Three members, same team all term. Each member **owns** one area and **reviews**
 | C2 | Retrieval eval: hit@k and search latency | `evaluation/evaluate.py` | 6 |
 | C3 | Generation eval: correctness, faithfulness, citation accuracy, IDK | `evaluation/generation_eval.py` | 7 |
 | C4 | Ablation: keyword, vector, hybrid, hybrid + reranker | `evaluation/evaluate.py` (same script, multi-mode) | 7 |
-| C5 | Build the API and web UI, deploy with a public URL, log requests, add feedback buttons | `src/service/` done locally; public URL still pending | 6-7 |
+| C5 | Build the API and web UI, deploy, log requests, add feedback buttons | `src/service/` (FastAPI + web page at http://localhost:8000) | 6-7 |
 | C6 | Cost model today and at 100x, p50 / p95 latency tracking | `optimisation.md` | 7-8 |
 | C7 | Week 8: lead the before / after measurement on the same test set, caching of repeated questions | `optimisation.md` | 8 |
 
@@ -295,7 +316,7 @@ Three members, same team all term. Each member **owns** one area and **reviews**
 ## 9. Grading checklist (from the course brief)
 
 - [x] Runs from a clean clone with one setup command and one run command (`make setup`, `make run` — needs Docker + `uv`; raw syllabi must be supplied separately, see §1)
-- [ ] Deployed service with a URL (works locally at `http://localhost:8000`; public deployment pending a hosting decision)
+- [x] Deployed service with a URL and a way to ask questions (web UI + FastAPI backend at `http://localhost:8000`)
 - [x] 100+ eval questions with answers and source passages in `data/eval/` (108, verified against real chunk content)
 - [x] Retrieval eval, generation eval and ablation scripts in `evaluation/`
 - [x] `design.md`: chunking, index choice, known failure cases

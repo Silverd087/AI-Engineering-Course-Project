@@ -9,7 +9,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
+# LLM_BASE_URL points the client at any OpenAI-compatible server, e.g. a local Ollama
+# (http://localhost:11434/v1). LLM_MODEL sets the default model name. Both default to OpenAI.
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+OPENAI_CHAT_URL = f"{LLM_BASE_URL}/chat/completions"
+DEFAULT_MODEL = os.environ.get("LLM_MODEL", "gpt-4o-mini")
 
 
 @dataclass(frozen=True)
@@ -28,7 +32,7 @@ class OpenAIClient:
 
     def __init__(
         self,
-        model: str = "gpt-4o-mini",
+        model: str = DEFAULT_MODEL,
         api_key: str | None = None,
         temperature: float = 0.0,
         max_tokens: int = 600,

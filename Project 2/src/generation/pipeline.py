@@ -8,7 +8,7 @@ from typing import Any
 from qdrant_client import QdrantClient
 
 from generation.answerer import Answer, Answerer
-from generation.llm import OpenAIClient
+from generation.llm import DEFAULT_MODEL, OpenAIClient
 from indexing.config import IndexConfig
 from indexing.repository import QdrantHybridRepository
 from retrieval.query_rewriter import QueryRewriter, needs_rewrite
@@ -97,7 +97,7 @@ class RagPipeline:
 
 def build_pipeline(
     qdrant_url: str = "http://localhost:6333",
-    model: str = "gpt-4o-mini",
+    model: str = DEFAULT_MODEL,
     api_key: str | None = None,
     max_chunks: int = 5,
     use_reranker: bool = False,  # Week 8: off by default, see optimisation.md

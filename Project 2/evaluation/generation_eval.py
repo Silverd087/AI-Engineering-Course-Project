@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -141,8 +142,8 @@ def main() -> None:
     parser.add_argument("--questions", type=Path, default=Path("data/eval/questions.json"))
     parser.add_argument("--out", type=Path, default=Path("evaluation/results"))
     parser.add_argument("--qdrant-url", default="http://localhost:6333")
-    parser.add_argument("--model", default="gpt-4o-mini", help="Generation model")
-    parser.add_argument("--judge-model", default="gpt-4o-mini", help="LLM-judge model")
+    parser.add_argument("--model", default=os.environ.get("LLM_MODEL", "gpt-4o-mini"), help="Generation model")
+    parser.add_argument("--judge-model", default=os.environ.get("LLM_MODEL", "gpt-4o-mini"), help="LLM-judge model")
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--no-reranker", action="store_true")
     parser.add_argument("--no-rewriter", action="store_true")
