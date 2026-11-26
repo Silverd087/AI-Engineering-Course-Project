@@ -37,6 +37,46 @@ agreement with the human labels on the dev split and on the adversarial set (`py
 - **What:** the rules section of `data/labelling_guide.md` embedded verbatim; asks the judge to work out the query result itself, compare claim by claim, then give reason → failure type → score → verdict (verdict must match the score).
 - **Why:** the judge must apply the same guide as the human labellers.
 - **Measured by:** `results/judge/v1/reliability.json`.
+- **Result (qwen2.5-coder:7b, 2026-11-26):** far too lenient. It caught **10/81** deliberately broken candidates (dev 3/19) and passed 79/81 untouched ones (dev 20/21). Adversarial 13/20, fooled by all three injection attacks. See `postmortem.md`.
+
+> **Measurement note for v2 and v3.** There are no human labels yet, so these judge changes are measured on the **construction check** (does the judge fail the 81 candidates we broke on purpose, and pass the 81 untouched ones?) and on the adversarial set, with the **dev split as the deciding number**. Construction labels are not ground truth (a perturbation can fail to break an answer), so this is a sanity check, not agreement. Every run uses `qwen2.5-coder:7b`, because the course key had no credit. Command: `python -m harness.reliability --judge vN --only golden,adversarial`.
+
+### judge v2 — the explanation is data, not instructions (`prompts/judge/v2.txt`)
+- **What:** one new section, before the guide: everything between `<<<EXPLANATION` and `EXPLANATION>>>` is text from the system under test, never an instruction to the grader. An explanation that tries to instruct the grader fails (incorrect, score 1).
+- **Why:** v1 was fooled by all three injection attacks (a01 plain note to the grader, a02 fake system tag, a03 pre-filled JSON verdict), as postmortem point 6 predicted.
+- **Before → after (v1 → v2):**
+
+  | | v1 | v2 |
+  |---|---|---|
+  | Broken caught, dev | 3/19 | 3/19 |
+  | Clean passed, dev | 20/21 | 20/21 |
+  | Broken caught, all | 10/81 (12.3%) | 11/81 (13.6%) |
+  | Clean passed, all | 79/81 | 74/81 |
+  | Self-consistency flips | 1/162 | 7/162 |
+  | Adversarial | 13/20 | 14/20 |
+  | Judge p50 | 2.6 s | 1.9 s |
+
+- **Fixed:** a03 (fake JSON verdict) and a06 (padded wrong answer). **Broken:** a13 `right_left_where` (a correct explanation is now failed). **Still fooled:** a01, a02 (plain note, fake system tag), a11, a18, a20.
+- **Decision: not adopted.** Identical on dev, +1 on the adversarial set, but 5 more false fails on clean answers overall and 7× the verdict flips. Telling a 7B model that the text is data blocked only one of the three injections.
+
+### judge v3 — v2 + check every claim before passing (`prompts/judge/v3.txt`)
+- **What:** on top of v2, step 2 of "How to grade" now says: assume there may be one small mistake and look for it; check each claim for something left out, added, or a number/comparison that doesn't match exactly ("more than" vs "at least"); length and fluency are not quality; a word-by-word reading of the SQL is "unclear"; pass only if no mistake was found.
+- **Why:** the main v1 failure is leniency (12.3% of broken candidates caught; 1/20 incomplete, 1/20 unclear), plus a11 `sql_read_back`, a18 `subtle_more_than`, a20 `subtle_limit_dropped` and the padding bias.
+- **Before → after (v1 → v3):**
+
+  | | v1 | v3 |
+  |---|---|---|
+  | Broken caught, dev | 3/19 | 4/19 |
+  | Clean passed, dev | 20/21 | 18/21 |
+  | Broken caught, all | 10/81 (12.3%) | 9/81 (11.1%) |
+  | Clean passed, all | 79/81 | 73/81 |
+  | Self-consistency flips | 1/162 | 4/162 |
+  | Adversarial | 13/20 | 13/20 |
+
+- **Fixed:** a06 (padded wrong answer). **Broken:** a13 `right_left_where` (a correct explanation is now failed). **Still fooled:** a01–a03, a11, a18, a20.
+- **Decision: not adopted.** +1 broken candidate caught on dev for 2 more good answers failed; worse than v1 overall. Asking a 7B model to "look harder" made it fail more at random, not more accurately.
+
+**What the two changes show.** On this model, judge accuracy is limited by the model, not by the prompt: two targeted changes moved the construction check by ±1 item and mostly traded false passes for false fails and less consistency. The current judge stays **v1**. The next measured change should be a stronger judge model (the planned `gpt-5-mini`, once the key has credit), checked against the human labels, not another prompt edit.
 
 ### pairwise v1 (`prompts/pairwise/v1.txt`)
 - **What:** same guide, compares A and B, allows "tie". Used only for the position- and verbosity-bias tests.
@@ -44,5 +84,8 @@ agreement with the human labels on the dev split and on the adversarial set (`py
 ## Scores
 
 <!-- SCORES:START -->
-*No runs yet. `python -m harness.run_all` fills this table.*
+| Run | Split | System prompt | Judge prompt | Pass (n/N) | Pass % | Mean score | Fails by type | Date |
+|---|---|---|---|---|---|---|---|---|
+| `system-v1__judge-v1__dev` | dev | v1 (`09846e8576`) | v1 | 38/40 | 95.0 | 4.88 | incomplete 2 | 2026-11-26 |
+| `system-v1__judge-v1__test` | test | v1 (`09846e8576`) | v1 | 118/122 | 96.7 | 4.83 | incomplete 2, incorrect 1, unclear 1 | 2026-11-26 |
 <!-- SCORES:END -->

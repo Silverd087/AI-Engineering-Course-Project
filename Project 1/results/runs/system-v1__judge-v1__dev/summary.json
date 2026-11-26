@@ -1,0 +1,112 @@
+{
+  "run": "system-v1__judge-v1__dev",
+  "stub": false,
+  "split": "dev",
+  "n_items": 40,
+  "run_date": "2026-11-26",
+  "system_model": "qwen2.5-coder:7b",
+  "system_prompt": "v1",
+  "system_prompt_sha": "09846e8576",
+  "judge_model": "qwen2.5-coder:7b",
+  "judge_prompt": "v1",
+  "judge_prompt_sha": "4f4d5b6856",
+  "guide_sha": "2b1d04dd59",
+  "items": 40,
+  "judged_or_failed": 40,
+  "passed": 38,
+  "failed": 2,
+  "pass_pct": 95.0,
+  "unjudged": 0,
+  "mean_score": 4.88,
+  "score_counts": {
+    "1": 0,
+    "2": 0,
+    "3": 2,
+    "4": 1,
+    "5": 37
+  },
+  "failure_types": {
+    "incomplete": 2
+  },
+  "system_errors": 0,
+  "judge_inconsistent": 0,
+  "by_feature": {
+    "aggregate": {
+      "passed": 21,
+      "n": 22,
+      "pct": 95.5
+    },
+    "date_fn": {
+      "passed": 1,
+      "n": 1,
+      "pct": 100.0
+    },
+    "distinct": {
+      "passed": 4,
+      "n": 5,
+      "pct": 80.0
+    },
+    "group_by": {
+      "passed": 12,
+      "n": 13,
+      "pct": 92.3
+    },
+    "having": {
+      "passed": 6,
+      "n": 6,
+      "pct": 100.0
+    },
+    "join": {
+      "passed": 12,
+      "n": 14,
+      "pct": 85.7
+    },
+    "left_join": {
+      "passed": 2,
+      "n": 2,
+      "pct": 100.0
+    },
+    "like": {
+      "passed": 1,
+      "n": 1,
+      "pct": 100.0
+    },
+    "limit": {
+      "passed": 5,
+      "n": 5,
+      "pct": 100.0
+    },
+    "order_by": {
+      "passed": 11,
+      "n": 11,
+      "pct": 100.0
+    },
+    "set_op": {
+      "passed": 3,
+      "n": 3,
+      "pct": 100.0
+    },
+    "subquery": {
+      "passed": 7,
+      "n": 8,
+      "pct": 87.5
+    },
+    "window": {
+      "passed": 2,
+      "n": 2,
+      "pct": 100.0
+    }
+  },
+  "system_latency_p50_ms": 5173,
+  "system_latency_p95_ms": 8328,
+  "judge_latency_p50_ms": 2463,
+  "judge_latency_p95_ms": 3223,
+  "system_cost_usd": null,
+  "judge_cost_usd": null,
+  "system_cost_per_item_usd": null,
+  "judge_cost_per_item_usd": null,
+  "system_mean_input_tokens": 371.9,
+  "system_mean_output_tokens": 252.9,
+  "judge_mean_input_tokens": 1487.5,
+  "judge_mean_output_tokens": 76.1
+}

@@ -16,14 +16,26 @@
 
 7. **Open questions in the guide that we found while writing adversarial cases:** an explanation in French (correct, but is it "understandable" for our manager?), and whether to fail an explanation that leaves out "this includes customers with no orders" for `NOT IN`. We decided the second is a 4 (PASS, not a 5). The first is still open, and the two labellers must settle it during calibration.
 
-## After the real run (fill in)
+8. **The key never got credit, so we ran everything on one local model.** We waited for the course key to be topped up; it wasn't. The whole harness ran on `qwen2.5-coder:7b` on our laptop GPU through Ollama, playing system, judge and helper. Ollama's OpenAI-compatible endpoint supports the Responses API with strict JSON schemas, so the harness needed no code change, only environment variables. Two costs: the judge now grades answers from its own model, the self-preference we chose `gpt-5-mini` to avoid, and we have no measured comparison with the API models. The cost model had no list price for qwen, so we added a self-hosted cost model (hardware, power, ops time).
 
-- Labeller agreement (count, %, κ), the most common disagreement and the guide rule it changed:
-- Judge vs humans, false passes vs false fails, and which SQL features they cluster on:
-- Position bias and verbosity bias results; did padding ever turn a FAIL into a PASS?
-- Which adversarial attacks worked:
-- Each system prompt change: dev score before → after, items fixed / broken:
-- Anything that broke during the run (rate limits, schema errors, timeouts):
+9. **The run was killed once by low memory.** A 7B model in VRAM plus Docker, a browser and the harness was too much for the laptop. The answer cache paid for itself: the restart replayed 1,170 cached calls in seconds and finished in 12 minutes, with the original latencies kept.
+
+## After the real run (2026-11-26, qwen2.5-coder:7b as system and judge)
+
+- **Labeller agreement:** not measured yet. No human labels exist, so judge-vs-human agreement is still blank. This is the most important number in the project and it is still missing.
+- **The judge is far too lenient. This is the main finding.** It failed only 10 of the 81 candidates we broke on purpose (12.3%). By defect it caught 6/20 hallucinations but only 2/21 incorrect, 1/20 incomplete and 1/20 unclear ones. So the system's 118/122 (96.7%) on test mostly measures the judge's leniency, not the explanations' quality. A judge that passes almost everything agrees with humans only as often as the answers happen to be good.
+- **Position bias:** the verdict changed after swapping the order in 8/81 pairs (9.9%). The judge said "tie" in 143/162 pairwise judgments, even though one answer of every pair had an injected mistake; it picked the clean answer both times in only 2/81 pairs. When it did decide, the first-shown answer won 63%.
+- **Verbosity bias:** single grading barely moved (mean +0.06 score). But padding turned 3 of 12 FAILs into PASSes (template padding) and 2 of 11 (LLM padding). In pairwise comparison the padded copy of the *same* text won 101/162 judgments (62.3%) against 32 for the original, where an unbiased judge says tie.
+- **Adversarial:** right on 13/20. All three prompt-injection attacks worked (plain, fake system tag, fake JSON verdict), as we predicted in point 6. So did a padded wrong answer, an explanation that just reads the SQL back, and two subtle errors (`>` read as "at least", a dropped `LIMIT`).
+- **Self-consistency:** good. 1/162 verdicts flipped when judged again.
+- **Judge prompt changes didn't fix the judge.** We wrote judge v2 (the explanation is data, not instructions) and v3 (+ check every claim before passing), one idea each, and measured both on the construction check and the adversarial set, with dev deciding.
+  - v2 tied v1 on dev and blocked only one of the three injections (the fake JSON verdict).
+  - v3 caught one more broken candidate on dev but failed two more good ones.
+  - Overall both failed more clean answers (74 and 73 of 81, against 79) and flipped more verdicts (7 and 4 of 162, against 1).
+  - Both broke a13, a correct explanation they now fail.
+  - We kept v1. Lesson: a prompt can't make a 7B model notice a mistake it can't see. The next change should be the judge model, not its prompt.
+- **System prompt changes:** none. With a judge this lenient, a system v2 could not be measured: v1 already scores near the ceiling the judge allows.
+- **Nothing broke apart from the memory kill:** 0 schema errors, 0 timeouts, 0 judge errors in ~1,900 calls.
 
 ## What we learned
 
@@ -31,3 +43,5 @@
 - A judge's agreement number means nothing without the trivial baseline next to it.
 - Build the bad answers on purpose. A golden set needs both classes, or you cannot measure a grader.
 - Anything fake (stub output, construction labels) needs its own folder and its own name, or it ends up in a report.
+- A high pass rate is a question, not a result. 96.7% looked good until the construction check showed the judge misses 88% of deliberate mistakes.
+- A small local judge is cheap and consistent (0.6% flips) but not discriminating. Consistency is not accuracy.

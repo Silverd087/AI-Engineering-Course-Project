@@ -1,5 +1,5 @@
 {
-  "available": false,
+  "available": true,
   "run": "system-v1__judge-v1__test",
   "assumptions": {
     "today_requests_per_day": 1000,
@@ -27,7 +27,71 @@
         "output": 10.0
       }
     },
-    "price_source": "https://openai.com/api/pricing (verify on the day you run)"
+    "price_source": "self-hosted: hardware write-off + power per dedicated box, sized from the measured p50 latency (one request at a time), plus ops time; no list price",
+    "self_host": {
+      "hardware_price_usd": 1300.0,
+      "power_kw": 0.14,
+      "electricity_usd_per_kwh": 0.2,
+      "ops_hours_per_month": 4.0,
+      "engineer_usd_per_hour": 25.0,
+      "box_hours_per_month": 730,
+      "write_off_months": 36
+    }
   },
-  "note": "no test run yet: run `python -m harness.run_all`"
+  "system": {
+    "model": "qwen2.5-coder:7b",
+    "prompt": "v1",
+    "mean_input_tokens": 373.4,
+    "mean_output_tokens": 251.6,
+    "usd_per_request": 0.005218370370370371,
+    "usd_per_1k": 5.218370370370371,
+    "monthly_today_usd": 156.5511111111111,
+    "monthly_100x_usd": 495.85777777777776,
+    "latency_p50_ms": 5338,
+    "latency_p95_ms": 9021,
+    "tokens_per_minute_100x_avg": 43403,
+    "kind": "self_hosted",
+    "self_hosted_today": {
+      "box_usd_per_month": 56.55111111111111,
+      "capacity_requests_per_month_per_box": 492319,
+      "machines": 1,
+      "ops_usd_per_month": 100.0,
+      "monthly_usd": 156.5511111111111
+    },
+    "self_hosted_100x": {
+      "box_usd_per_month": 56.55111111111111,
+      "capacity_requests_per_month_per_box": 492319,
+      "machines": 7,
+      "ops_usd_per_month": 100.0,
+      "monthly_usd": 495.85777777777776
+    }
+  },
+  "judge": {
+    "model": "qwen2.5-coder:7b",
+    "prompt": "v1",
+    "usd_per_judged_item": 5.498026982202601e-05,
+    "usd_per_1k_judged": 0.05498026982202601,
+    "latency_p50_ms": 2555,
+    "latency_p95_ms": 3323,
+    "eval_run_test_set_usd": null,
+    "eval_items": 122,
+    "monitoring_monthly_today_usd": 56.55111111111111,
+    "monitoring_monthly_100x_usd": 56.55111111111111,
+    "kind": "self_hosted",
+    "self_hosted_today": {
+      "box_usd_per_month": 56.55111111111111,
+      "capacity_requests_per_month_per_box": 1028571,
+      "machines": 1,
+      "ops_usd_per_month": 100.0,
+      "monthly_usd": 156.5511111111111
+    },
+    "self_hosted_100x": {
+      "box_usd_per_month": 56.55111111111111,
+      "capacity_requests_per_month_per_box": 1028571,
+      "machines": 1,
+      "ops_usd_per_month": 100.0,
+      "monthly_usd": 156.5511111111111
+    },
+    "eval_run_test_set_hours": 0.27
+  }
 }

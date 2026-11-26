@@ -126,19 +126,30 @@ itself is unusable. Disagreements are settled together and recorded in <code>dat
 
 
 # ------------------------------------------------------------------ section 3
+def _settings_text(model):
+    return f"reasoning effort {config.REASONING_EFFORT}" if config.is_reasoning_model(model) else f"temperature {config.TEMPERATURE}"
+
+
 def section_harness():
-    return """
+    local = config.SYSTEM_MODEL not in config.PRICES_PER_MTOK
+    note = ("<p class=pending><b>Models used.</b> The design uses <code>gpt-4.1-mini</code> as the system and <code>gpt-5-mini</code> "
+            "as the judge (a different model family, to limit self-preference). The course OpenAI key had no credit "
+            "(HTTP 429 <code>insufficient_quota</code>), so every number in this report comes from one local model, "
+            f"<code>{E(config.SYSTEM_MODEL)}</code>, served by Ollama on our laptop, playing system, judge and helper. "
+            "A judge grading its own model's answers can prefer them; we could not run the comparison that would measure it.</p>"
+            if local else "")
+    return note + f"""
 <h2>3. The harness</h2>
 <p><code>python -m harness.run --system v1 --split test</code> runs a system on every item of a split
 (<code>--outputs file.jsonl</code> grades <i>any</i> other system's answers instead). For each item: one system call
-(<code>gpt-4.1-mini</code>, temperature 0) with a strict JSON schema <code>{summary, steps[], output, caveats[]}</code>, rendered to
-text; then one judge call (<code>gpt-5-mini</code>, reasoning effort low) with a strict schema
-<code>{reason, failure_type, score 1–5, verdict}</code>. Scoring reads fields, never parses prose. It writes
+(<code>{E(config.SYSTEM_MODEL)}</code>, {_settings_text(config.SYSTEM_MODEL)}) with a strict JSON schema <code>{{summary, steps[], output, caveats[]}}</code>, rendered to
+text; then one judge call (<code>{E(config.JUDGE_MODEL)}</code>, {_settings_text(config.JUDGE_MODEL)}) with a strict schema
+<code>{{reason, failure_type, score 1–5, verdict}}</code>. Scoring reads fields, never parses prose. It writes
 <code>results/runs/&lt;run&gt;/per_item.jsonl</code> — <b>one row per item</b>: input SQL, structured output, rendered text,
 verdict, score, failure type, reason, tokens, latency and cost of both calls, model and prompt versions with a hash
 of the prompt file — and <code>summary.json</code> (pass n/N, score distribution, failures by type and by SQL feature,
 p50/p95 latency, cost). A system error is a FAIL row; a judge error is an <i>unjudged</i> row, counted separately;
-no item is ever dropped. Calls run 8 in parallel; SDK retries are off and we retry only 429/5xx, timing only the
+no item is ever dropped. Calls run {config.WORKERS} in parallel; SDK retries are off and we retry only 429/5xx, timing only the
 attempt that succeeded. Every answer is cached by a hash of model + prompt + input, so reruns are free and reproduce
 the same numbers. <code>python -m harness.run_all</code> runs everything (golden set, all prompt versions on dev,
 baseline and current on test, the judge suite, cost, changelog, this report).</p>"""
@@ -209,7 +220,38 @@ a preview of the real result, the explanation — plus the rules section of the 
 <table><tr><th>Other judge checks</th><th class=n>Value</th></tr>{other}</table>
 <p class=small>* Construction labels are not human labels (a perturbation can fail to break an answer, and an untouched answer can be bad); they are a sanity check only.</p>
 {ptab}{vtab}{atab}
-{where_fails(rel)}"""
+{where_fails(rel)}
+{judge_versions()}"""
+
+
+def judge_versions():
+    """One row per judge prompt version that has a reliability run (see prompts/CHANGELOG.md)."""
+    rows = []
+    for d in sorted((config.RESULTS / "judge").glob("v*")):
+        p, g = d / "reliability.json", d / "golden.jsonl"
+        if not (p.exists() and g.exists()):
+            continue
+        r = json.loads(p.read_text(encoding="utf-8"))
+        items = [json.loads(l) for l in g.read_text(encoding="utf-8").splitlines() if l.strip()]
+        dev = [x for x in items if x["split"] == "dev"]
+        caught = lambda xs: sum(x["j0_verdict"] == "fail" for x in xs if x["origin"] != "model")  # noqa: E731
+        passed = lambda xs: sum(x["j0_verdict"] == "pass" for x in xs if x["origin"] == "model")  # noqa: E731
+        nb = lambda xs: sum(x["origin"] != "model" for x in xs)  # noqa: E731
+        nc = lambda xs: sum(x["origin"] == "model" for x in xs)  # noqa: E731
+        sc, adv = r["golden"]["self_consistency"], r.get("adversarial", {})
+        cur = " (current)" if d.name == config.JUDGE_PROMPT else ""
+        rows.append(f"<tr><td>{E(d.name)}{cur}</td><td class=n>{caught(dev)}/{nb(dev)}</td><td class=n>{passed(dev)}/{nc(dev)}</td>"
+                    f"<td class=n>{caught(items)}/{nb(items)}</td><td class=n>{passed(items)}/{nc(items)}</td>"
+                    f"<td class=n>{sc['verdict_flips']}/{sc['n']}</td><td class=n>{adv.get('correct', '—')}/{adv.get('n', '—')}</td></tr>")
+    if len(rows) < 2:
+        return ""
+    return ("<p><b>Judge prompt versions</b> (construction check: broken candidates failed, untouched passed; dev decides). "
+            "Details and the reasons for each change are in <code>prompts/CHANGELOG.md</code>.</p>"
+            "<table><tr><th>Judge</th><th class=n>Broken caught, dev</th><th class=n>Clean passed, dev</th>"
+            "<th class=n>Broken caught, all</th><th class=n>Clean passed, all</th><th class=n>Flips</th><th class=n>Adversarial</th></tr>"
+            + "".join(rows) + "</table><p class=small>v2 (explanation is data, not instructions) and v3 (+ check every claim) "
+            "were not adopted: no gain on dev, more false fails and less consistency. On this 7B model the judge's accuracy is "
+            "limited by the model, not the prompt.</p>")
 
 
 def where_fails(rel):
@@ -274,6 +316,23 @@ def section_cost(cm):
     if not cm or not cm.get("available"):
         return "<h2>6. Cost model</h2>" + pending("needs a test run;", "python -m harness.run_all")
     s, j, a = cm["system"], cm["judge"], cm["assumptions"]
+    if s.get("kind") == "self_hosted":
+        sh, st, sb = a["self_host"], s["self_hosted_today"], s["self_hosted_100x"]
+        return f"""
+<h2>6. Cost model</h2>
+<p class=pending><b>Self-hosted only.</b> The course OpenAI key had no credit (HTTP 429 <code>insufficient_quota</code>), so the system and the
+judge both ran on <code>{E(s['model'])}</code> on our own laptop GPU through Ollama. There is no token bill; cost is hardware, power and our time.</p>
+<p>One dedicated box = ${sh['hardware_price_usd']:,.0f} written off over {sh['write_off_months']} months + {sh['power_kw']} kW × {sh['box_hours_per_month']} h at
+${sh['electricity_usd_per_kwh']}/kWh = {f(st['box_usd_per_month'], '$')}/month. Serving one request at a time at the measured p50, one box handles
+{st['capacity_requests_per_month_per_box']:,} explanations/month. Ops: {sh['ops_hours_per_month']} h/month × ${sh['engineer_usd_per_hour']}/h.
+Today = {a['today_requests_per_day']:,} explanations/day; 100× = {a['today_requests_per_day'] * 100:,}/day; 30-day month.</p>
+<table><tr><th></th><th class=n>Per item</th><th class=n>Per 1k</th><th class=n>Month, today</th><th class=n>Month, 100×</th><th class=n>p50 · p95</th></tr>
+<tr><td>System ({E(s['model'])}, {s['mean_input_tokens']} in / {s['mean_output_tokens']} out tokens)</td><td class=n>{f(s['usd_per_request'], '$')}</td><td class=n>{f(s['usd_per_1k'], '$')}</td><td class=n>{f(s['monthly_today_usd'], '$')} ({st['machines']} box)</td><td class=n>{f(s['monthly_100x_usd'], '$')} ({sb['machines']} boxes)</td><td class=n>{f(s['latency_p50_ms'], 'ms')} · {f(s['latency_p95_ms'], 'ms')}</td></tr>
+<tr><td>Judge as live monitor ({E(j['model'])}, {int(a['judge_sample_rate'] * 100)}% of traffic, compute only)</td><td class=n>{f(j['usd_per_judged_item'], '$')}</td><td class=n>{f(j['usd_per_1k_judged'], '$')}</td><td class=n>{f(j['monitoring_monthly_today_usd'], '$')}</td><td class=n>{f(j['monitoring_monthly_100x_usd'], '$')}</td><td class=n>{f(j['latency_p50_ms'], 'ms')} · {f(j['latency_p95_ms'], 'ms')}</td></tr></table>
+<p>One full offline eval of the {j['eval_items']}-item test set (system + judge) takes about {j.get('eval_run_test_set_hours')} h of GPU time on this laptop,
+which costs cents in power. Today the fixed costs dominate: ops time is most of the monthly bill, and one box is mostly idle. At 100× the
+cost grows in whole boxes, because a 7B model on one laptop GPU serves one request at a time; batching (vLLM) or a bigger GPU is the lever.
+We could not measure what the same work costs on the API, so we make no API-versus-self-hosted claim.</p>"""
     return f"""
 <h2>6. Cost model</h2>
 <p>Measured mean tokens × list price (USD per 1M tokens: {E(', '.join(f"{m} {p['input']}/{p['output']}" for m, p in a['prices_per_mtok'].items() if m in (s['model'], j['model'])))}).

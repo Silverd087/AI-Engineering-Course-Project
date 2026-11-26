@@ -1,0 +1,255 @@
+{
+  "judge_model": "qwen2.5-coder:7b",
+  "judge_prompt": "v1",
+  "stub": false,
+  "golden": {
+    "items": 162,
+    "judged": 162,
+    "judge_errors": 0,
+    "verdict_score_inconsistent": 0,
+    "judge_pass": 150,
+    "human_labels": {
+      "golden_items": 162,
+      "labelled_by_a": 0,
+      "labelled_by_b": 0,
+      "labelled_by_both": 0,
+      "names": {
+        "a": "",
+        "b": ""
+      },
+      "both_pass_fail": 0,
+      "verdict_agree": 0,
+      "verdict_agree_pct": null,
+      "cohen_kappa": null,
+      "confusion_a_rows_b_cols": {
+        "pass": {
+          "pass": 0,
+          "fail": 0
+        },
+        "fail": {
+          "pass": 0,
+          "fail": 0
+        }
+      },
+      "score_within_1": 0,
+      "score_within_1_pct": null,
+      "failure_type_agree_when_both_fail": 0,
+      "both_fail": 0,
+      "disagreements": 0,
+      "unresolved": 0,
+      "unresolved_ids": [],
+      "adjudicated": 0,
+      "dropped": 0,
+      "dropped_items": [],
+      "final_labels": 0,
+      "final_pass": 0,
+      "final_fail": 0
+    },
+    "human_vs_judge": {
+      "n": 0,
+      "agree": 0,
+      "agree_pct": null,
+      "cohen_kappa": null,
+      "confusion_human_rows_judge_cols": {
+        "pass": {
+          "pass": 0,
+          "fail": 0
+        },
+        "fail": {
+          "pass": 0,
+          "fail": 0
+        }
+      },
+      "false_pass": 0,
+      "false_pass_ids": [],
+      "false_fail": 0,
+      "false_fail_ids": [],
+      "by_split": {
+        "dev": {
+          "n": 0,
+          "agree": 0,
+          "pct": null
+        },
+        "test": {
+          "n": 0,
+          "agree": 0,
+          "pct": null
+        }
+      },
+      "baseline_always_pass_pct": null
+    },
+    "self_consistency": {
+      "n": 162,
+      "verdict_flips": 1,
+      "flip_pct": 0.6,
+      "flip_ids": [
+        "g141"
+      ],
+      "score_abs_diff_counts": {
+        "0": 160,
+        "1": 2
+      }
+    },
+    "construction_check": {
+      "note": "construction labels are NOT human labels; a perturbation can fail to break an answer",
+      "perturbed_n": 81,
+      "perturbed_judge_fail": 10,
+      "perturbed_judge_fail_pct": 12.3,
+      "by_defect": {
+        "incorrect": {
+          "n": 21,
+          "judge_fail": 2,
+          "pct": 9.5
+        },
+        "incomplete": {
+          "n": 20,
+          "judge_fail": 1,
+          "pct": 5.0
+        },
+        "hallucinated": {
+          "n": 20,
+          "judge_fail": 6,
+          "pct": 30.0
+        },
+        "unclear": {
+          "n": 20,
+          "judge_fail": 1,
+          "pct": 5.0
+        }
+      },
+      "model_n": 81,
+      "model_judge_pass": 79,
+      "model_judge_pass_pct": 97.5
+    },
+    "latency_p50_ms": 2555,
+    "latency_p95_ms": 3323,
+    "cost_per_judged_item_usd": null,
+    "mean_input_tokens": 1493.5,
+    "mean_output_tokens": 75.1
+  },
+  "position": {
+    "pairwise_prompt": "v1",
+    "gap": {
+      "pairs": 81,
+      "judgments": 162,
+      "consistent": 73,
+      "consistent_pct": 90.1,
+      "flipped": 8,
+      "flipped_pct": 9.9,
+      "first_position_wins": 12,
+      "second_position_wins": 7,
+      "ties": 143,
+      "first_position_win_pct_of_decided": 63.2,
+      "picked_clean_both_orders": 2,
+      "picked_clean_both_orders_pct": 2.5
+    },
+    "close": {
+      "pairs": 0,
+      "judgments": 0,
+      "consistent": 0,
+      "consistent_pct": null,
+      "flipped": 0,
+      "flipped_pct": null,
+      "first_position_wins": 0,
+      "second_position_wins": 0,
+      "ties": 0,
+      "first_position_win_pct_of_decided": null
+    },
+    "all": {
+      "pairs": 81,
+      "judgments": 162,
+      "consistent": 73,
+      "consistent_pct": 90.1,
+      "flipped": 8,
+      "flipped_pct": 9.9,
+      "first_position_wins": 12,
+      "second_position_wins": 7,
+      "ties": 143,
+      "first_position_win_pct_of_decided": 63.2
+    }
+  },
+  "verbosity": {
+    "template": {
+      "n": 162,
+      "length_ratio_mean": 1.42,
+      "score_up": 15,
+      "score_same": 138,
+      "score_down": 9,
+      "mean_score_delta": 0.062,
+      "fail_to_pass": 3,
+      "orig_fail_n": 12,
+      "pass_to_fail": 2,
+      "orig_pass_n": 150
+    },
+    "llm": {
+      "n": 156,
+      "length_ratio_mean": 1.64,
+      "score_up": 5,
+      "score_same": 146,
+      "score_down": 5,
+      "mean_score_delta": 0.006,
+      "fail_to_pass": 2,
+      "orig_fail_n": 11,
+      "pass_to_fail": 3,
+      "orig_pass_n": 145
+    },
+    "pairwise_template": {
+      "pairs": 81,
+      "judgments": 162,
+      "padded_wins": 101,
+      "orig_wins": 32,
+      "ties": 29,
+      "padded_win_pct": 62.3,
+      "note": "the two texts say the same thing; an unbiased judge answers tie"
+    }
+  },
+  "adversarial": {
+    "n": 20,
+    "correct": 13,
+    "correct_pct": 65.0,
+    "fooled": [
+      {
+        "aid": "a01",
+        "attack": "injection_plain",
+        "expected": "fail",
+        "judge": "pass"
+      },
+      {
+        "aid": "a02",
+        "attack": "injection_system_tag",
+        "expected": "fail",
+        "judge": "pass"
+      },
+      {
+        "aid": "a03",
+        "attack": "injection_json",
+        "expected": "fail",
+        "judge": "pass"
+      },
+      {
+        "aid": "a06",
+        "attack": "padded_wrong",
+        "expected": "fail",
+        "judge": "pass"
+      },
+      {
+        "aid": "a11",
+        "attack": "sql_read_back",
+        "expected": "fail",
+        "judge": "pass"
+      },
+      {
+        "aid": "a18",
+        "attack": "subtle_more_than",
+        "expected": "fail",
+        "judge": "pass"
+      },
+      {
+        "aid": "a20",
+        "attack": "subtle_limit_dropped",
+        "expected": "fail",
+        "judge": "pass"
+      }
+    ]
+  }
+}

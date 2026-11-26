@@ -34,6 +34,18 @@ def per_request(model, tin, tout):
     return (tin * p["input"] + tout * p["output"]) / 1e6
 
 
+def self_hosted(latency_ms, requests_per_month):
+    """Cost of serving `requests_per_month` one at a time on dedicated self-hosted boxes."""
+    sh = config.SELF_HOST
+    power_h = sh["power_kw"] * sh["electricity_usd_per_kwh"]
+    box_month = sh["hardware_price_usd"] / sh["write_off_months"] + power_h * sh["box_hours_per_month"]
+    capacity = 3_600_000 / latency_ms * sh["box_hours_per_month"]
+    machines = max(1, -(-int(requests_per_month) // int(capacity)))
+    ops = sh["ops_hours_per_month"] * sh["engineer_usd_per_hour"]
+    return {"box_usd_per_month": box_month, "capacity_requests_per_month_per_box": round(capacity),
+            "machines": machines, "ops_usd_per_month": ops, "monthly_usd": machines * box_month + ops}
+
+
 def build():
     s = load_summary(final_run_name("test"))
     rel_path = config.RESULTS / "judge" / config.JUDGE_PROMPT / "reliability.json"
@@ -71,7 +83,32 @@ def build():
         "monitoring_monthly_today_usd": judge_item * month_today * config.JUDGE_SAMPLE_RATE if judge_item else None,
         "monitoring_monthly_100x_usd": judge_item * month_today * 100 * config.JUDGE_SAMPLE_RATE if judge_item else None,
     }
-    if sys_req and judge_item:
+    # Self-hosted system/judge: price per request from dedicated-box cost at the measured p50 latency.
+    if sys_req is None and not _price(s["system_model"]) and s["system_latency_p50_ms"]:
+        today = self_hosted(s["system_latency_p50_ms"], month_today)
+        big = self_hosted(s["system_latency_p50_ms"], month_today * 100)
+        sys_req = today["monthly_usd"] / month_today
+        out["system"].update(kind="self_hosted", usd_per_request=sys_req, usd_per_1k=sys_req * 1000,
+                             monthly_today_usd=today["monthly_usd"], monthly_100x_usd=big["monthly_usd"],
+                             self_hosted_today=today, self_hosted_100x=big)
+    jl = out["judge"]["latency_p50_ms"]
+    if judge_item is None and not _price(s["judge_model"]) and jl:
+        sample = month_today * config.JUDGE_SAMPLE_RATE
+        today = self_hosted(jl, sample)
+        big = self_hosted(jl, sample * 100)
+        # Marginal compute per judged item on an already-running box (ops counted once, under the system).
+        judge_item = today["box_usd_per_month"] / today["capacity_requests_per_month_per_box"]
+        out["judge"].update(kind="self_hosted", usd_per_judged_item=judge_item, usd_per_1k_judged=judge_item * 1000,
+                            eval_run_test_set_usd=None,
+                            monitoring_monthly_today_usd=today["machines"] * today["box_usd_per_month"],
+                            monitoring_monthly_100x_usd=big["machines"] * big["box_usd_per_month"],
+                            self_hosted_today=today, self_hosted_100x=big,
+                            eval_run_test_set_hours=round(n_test * (s["system_latency_p50_ms"] + jl) / 3_600_000, 2))
+    if out["system"].get("kind") == "self_hosted":
+        out["assumptions"]["self_host"] = config.SELF_HOST
+        out["assumptions"]["price_source"] = ("self-hosted: hardware write-off + power per dedicated box, sized from the "
+                                              "measured p50 latency (one request at a time), plus ops time; no list price")
+    if sys_req and judge_item and out["system"].get("kind") != "self_hosted":
         out["judge_vs_system_cost_ratio"] = round(judge_item / sys_req, 1)
     _write(out)
     return out

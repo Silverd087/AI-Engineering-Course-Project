@@ -66,6 +66,18 @@ PRICES_PER_MTOK = {
     "gpt-5":        {"input": 1.25, "output": 10.00},
 }
 
+# Self-hosted models (no list price, e.g. qwen2.5-coder:7b on Ollama) are costed from hardware,
+# power and ops time instead of tokens. Same laptop and assumptions as Project 0.
+SELF_HOST = {
+    "hardware_price_usd": 1300.0,        # RTX 4060 laptop
+    "power_kw": 0.14,                    # laptop at full GPU load
+    "electricity_usd_per_kwh": 0.20,
+    "ops_hours_per_month": 4.0,          # updates, restarts, monitoring
+    "engineer_usd_per_hour": 25.0,
+    "box_hours_per_month": 730,          # a dedicated, always-on box
+    "write_off_months": 36,
+}
+
 # Traffic assumption for the cost model: an internal "explain this query" button.
 TODAY_REQUESTS_PER_DAY = 1000
 JUDGE_SAMPLE_RATE = 0.10   # share of live traffic we would judge for monitoring
