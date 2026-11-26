@@ -1,0 +1,635 @@
+id,split,category,model,correct,failure,error,candidate_sql,reference_sql,expected_rows,actual_rows,model_name,status,latency_ms,input_tokens,output_tokens,eval_tokens_per_s,stop_reason,run_date,raw_output
+q001,dev,filter+order,local,1,,,"SELECT title, price 
+FROM books 
+WHERE genre = 'Sci-Fi' 
+ORDER BY price DESC;","SELECT title, price FROM books WHERE genre = 'Sci-Fi' ORDER BY price DESC;","[[""Silk Algorithms"", 22.5], [""Neon Monsoon"", 21.0], [""Quiet Reactor"", 19.99], [""Desert Static"", 16.8]]","[[""Silk Algorithms"", 22.5], [""Neon Monsoon"", 21.0], [""Quiet Reactor"", 19.99], [""Desert Static"", 16.8]]",qwen2.5-coder:7b,ok,2999,447,26,43.9,stop,2026-11-26,"```sql
+SELECT title, price 
+FROM books 
+WHERE genre = 'Sci-Fi' 
+ORDER BY price DESC;
+```"
+q002,dev,aggregate,local,1,,,"SELECT SUM(stock) AS total_stock
+FROM books
+WHERE published_year > 2020;",SELECT SUM(stock) FROM books WHERE published_year > 2020;,[[98]],[[98]],qwen2.5-coder:7b,ok,2866,444,26,41.5,stop,2026-11-26,"```sql
+SELECT SUM(stock) AS total_stock
+FROM books
+WHERE published_year > 2020;
+```"
+q003,dev,filter,local,1,,,SELECT name FROM authors WHERE country = 'Nigeria';,SELECT name FROM authors WHERE country = 'Nigeria';,"[[""Samuel Okafor""]]","[[""Samuel Okafor""]]",qwen2.5-coder:7b,ok,2718,437,16,32.8,stop,2026-11-26,"```sql
+SELECT name FROM authors WHERE country = 'Nigeria';
+```"
+q004,dev,group_by,local,1,,,"SELECT 
+    b.genre, 
+    ROUND(AVG(b.price), 2) AS average_price
+FROM 
+    books b
+GROUP BY 
+    b.genre
+ORDER BY 
+    b.genre;","SELECT genre, ROUND(AVG(price), 2) AS avg_price FROM books GROUP BY genre ORDER BY genre;","[[""Fantasy"", 19.5], [""Fiction"", 13.93], [""Mystery"", 16.43], [""Non-Fiction"", 24.5], [""Poetry"", 9.25], [""Sci-Fi"", 20.07]]","[[""Fantasy"", 19.5], [""Fiction"", 13.93], [""Mystery"", 16.43], [""Non-Fiction"", 24.5], [""Poetry"", 9.25], [""Sci-Fi"", 20.07]]",qwen2.5-coder:7b,ok,3547,451,46,32.4,stop,2026-11-26,"```sql
+SELECT 
+    b.genre, 
+    ROUND(AVG(b.price), 2) AS average_price
+FROM 
+    books b
+GROUP BY 
+    b.genre
+ORDER BY 
+    b.genre;
+```"
+q005,dev,join+having,local,1,,,"SELECT c.name, COUNT(o.id) AS order_count
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+GROUP BY c.id
+HAVING COUNT(o.id) > 2;","SELECT c.name, COUNT(o.id) AS order_count FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id HAVING COUNT(o.id) > 2;","[[""Hana Suzuki"", 3]]","[[""Hana Suzuki"", 3]]",qwen2.5-coder:7b,ok,3439,445,47,41.2,stop,2026-11-26,"```sql
+SELECT c.name, COUNT(o.id) AS order_count
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+GROUP BY c.id
+HAVING COUNT(o.id) > 2;
+```"
+q006,dev,join+aggregate,local,1,,,"SELECT ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS total_revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.id
+WHERE orders.status = 'shipped';","SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status = 'shipped';",[[531.23]],[[531.23]],qwen2.5-coder:7b,ok,3437,450,49,41.9,stop,2026-11-26,"```sql
+SELECT ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS total_revenue
+FROM order_items
+JOIN orders ON order_items.order_id = orders.id
+WHERE orders.status = 'shipped';
+```"
+q007,dev,join+group_by+limit,local,1,,,"SELECT b.title, SUM(oi.quantity) AS total_quantity_sold
+FROM books b
+JOIN order_items oi ON b.id = oi.book_id
+GROUP BY b.id
+ORDER BY total_quantity_sold DESC
+LIMIT 3;","SELECT b.title, SUM(oi.quantity) AS total_qty FROM order_items oi JOIN books b ON b.id = oi.book_id GROUP BY b.id ORDER BY total_qty DESC LIMIT 3;","[[""Harmattan Heart"", 5], [""The Baobab Letters"", 5], [""Porcelain Winter"", 4]]","[[""Harmattan Heart"", 5], [""The Baobab Letters"", 5], [""Porcelain Winter"", 4]]",qwen2.5-coder:7b,ok,3410,447,51,43.1,stop,2026-11-26,"```sql
+SELECT b.title, SUM(oi.quantity) AS total_quantity_sold
+FROM books b
+JOIN order_items oi ON b.id = oi.book_id
+GROUP BY b.id
+ORDER BY total_quantity_sold DESC
+LIMIT 3;
+```"
+q008,dev,join+distinct,local,1,,,"SELECT DISTINCT c.name
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+WHERE o.status = 'cancelled';",SELECT DISTINCT c.name FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'cancelled';,"[[""Grace Mensah""], [""Diego Fernandez""]]","[[""Grace Mensah""], [""Diego Fernandez""]]",qwen2.5-coder:7b,ok,2963,442,32,42.5,stop,2026-11-26,"```sql
+SELECT DISTINCT c.name
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+WHERE o.status = 'cancelled';
+```"
+q009,dev,join+order+limit,local,1,,,"SELECT b.title, a.name
+FROM books b
+JOIN authors a ON b.author_id = a.id
+ORDER BY b.price DESC
+LIMIT 1;","SELECT b.title, a.name FROM books b JOIN authors a ON a.id = b.author_id ORDER BY b.price DESC LIMIT 1;","[[""The Quiet Algorithm"", ""Kenji Watanabe""]]","[[""The Quiet Algorithm"", ""Kenji Watanabe""]]",qwen2.5-coder:7b,ok,3126,442,37,42.0,stop,2026-11-26,"```sql
+SELECT b.title, a.name
+FROM books b
+JOIN authors a ON b.author_id = a.id
+ORDER BY b.price DESC
+LIMIT 1;
+```"
+q010,dev,join+group_by+having,local,1,,,"SELECT a.name, COUNT(b.id) AS book_count
+FROM authors a
+JOIN books b ON a.id = b.author_id
+GROUP BY a.id
+HAVING book_count > 1
+ORDER BY book_count DESC, a.name ASC;","SELECT a.name, COUNT(b.id) AS book_count FROM authors a JOIN books b ON b.author_id = a.id GROUP BY a.id HAVING COUNT(b.id) > 1 ORDER BY book_count DESC, a.name ASC;","[[""Isabel Ortega"", 3], [""Kenji Watanabe"", 3], [""Lucas Bennett"", 3], [""Mei Lin"", 3], [""Amara Diallo"", 2], [""Elena Novak"", 2], [""Samuel Okafor"", 2], [""Youssef Haddad"", 2]]","[[""Isabel Ortega"", 3], [""Kenji Watanabe"", 3], [""Lucas Bennett"", 3], [""Mei Lin"", 3], [""Amara Diallo"", 2], [""Elena Novak"", 2], [""Samuel Okafor"", 2], [""Youssef Haddad"", 2]]",qwen2.5-coder:7b,ok,3540,460,55,45.0,stop,2026-11-26,"```sql
+SELECT a.name, COUNT(b.id) AS book_count
+FROM authors a
+JOIN books b ON a.id = b.author_id
+GROUP BY a.id
+HAVING book_count > 1
+ORDER BY book_count DESC, a.name ASC;
+```"
+q011,test,filter+order,local,1,,,"SELECT title
+FROM books
+WHERE genre = 'Mystery' AND price > 16
+ORDER BY price ASC;",SELECT title FROM books WHERE genre = 'Mystery' AND price > 16 ORDER BY price ASC;,"[[""The Last Ledger""], [""The Ember Ledger""]]","[[""The Last Ledger""], [""The Ember Ledger""]]",qwen2.5-coder:7b,ok,3058,448,30,39.4,stop,2026-11-26,"```sql
+SELECT title
+FROM books
+WHERE genre = 'Mystery' AND price > 16
+ORDER BY price ASC;
+```"
+q012,test,aggregate,local,1,,,SELECT COUNT(*) FROM books WHERE genre = 'Poetry';,SELECT COUNT(*) FROM books WHERE genre = 'Poetry';,[[2]],[[2]],qwen2.5-coder:7b,ok,2678,435,17,40.7,stop,2026-11-26,"```sql
+SELECT COUNT(*) FROM books WHERE genre = 'Poetry';
+```"
+q013,test,aggregate,local,1,,,"SELECT AVG(books.price) AS average_price
+FROM books
+WHERE books.genre = 'Fantasy';","SELECT ROUND(AVG(price), 2) FROM books WHERE genre = 'Fantasy';",[[19.5]],[[19.5]],qwen2.5-coder:7b,ok,3015,444,26,33.2,stop,2026-11-26,"```sql
+SELECT AVG(books.price) AS average_price
+FROM books
+WHERE books.genre = 'Fantasy';
+```"
+q014,test,aggregate,local,1,,,"SELECT MAX(stock) AS highest_stock
+FROM books
+WHERE published_year = 2023;",SELECT MAX(stock) FROM books WHERE published_year = 2023;,[[6]],[[6]],qwen2.5-coder:7b,ok,2814,444,26,43.7,stop,2026-11-26,"```sql
+SELECT MAX(stock) AS highest_stock
+FROM books
+WHERE published_year = 2023;
+```"
+q015,test,filter+date,local,1,,,"SELECT name, email
+FROM customers
+WHERE STRFTIME('%Y', signup_date) = '2022';","SELECT name, email FROM customers WHERE signup_date LIKE '2022-%';","[[""Grace Mensah"", ""grace.m@example.com""], [""Chidi Eze"", ""chidi.e@example.com""]]","[[""Grace Mensah"", ""grace.m@example.com""], [""Chidi Eze"", ""chidi.e@example.com""]]",qwen2.5-coder:7b,ok,3098,446,30,34.6,stop,2026-11-26,"```sql
+SELECT name, email
+FROM customers
+WHERE STRFTIME('%Y', signup_date) = '2022';
+```"
+q016,test,filter,local,1,,,SELECT title FROM books WHERE stock < 10;,SELECT title FROM books WHERE stock < 10;,"[[""Quiet Reactor""], [""The Last Ledger""], [""The Salt Cartographer""], [""The Quiet Algorithm""]]","[[""Quiet Reactor""], [""The Last Ledger""], [""The Salt Cartographer""], [""The Quiet Algorithm""]]",qwen2.5-coder:7b,ok,2667,443,16,43.2,stop,2026-11-26,"```sql
+SELECT title FROM books WHERE stock < 10;
+```"
+q017,test,filter,local,1,,,"SELECT title
+FROM books
+WHERE published_year BETWEEN 2018 AND 2020;",SELECT title FROM books WHERE published_year BETWEEN 2018 AND 2020;,"[[""The Glass Orchard""], [""River of Names""], [""Clockwork Harbor""], [""Frostbound""], [""Desert Static""], [""Bone China""], [""Low Tide Republic""]]","[[""The Glass Orchard""], [""River of Names""], [""Clockwork Harbor""], [""Frostbound""], [""Desert Static""], [""Bone China""], [""Low Tide Republic""]]",qwen2.5-coder:7b,ok,2892,449,27,41.5,stop,2026-11-26,"```sql
+SELECT title
+FROM books
+WHERE published_year BETWEEN 2018 AND 2020;
+```"
+q018,test,aggregate,local,1,,,SELECT COUNT(*) FROM orders WHERE status = 'placed';,SELECT COUNT(*) FROM orders WHERE status = 'placed';,[[2]],[[2]],qwen2.5-coder:7b,ok,2689,439,16,34.7,stop,2026-11-26,"```sql
+SELECT COUNT(*) FROM orders WHERE status = 'placed';
+```"
+q019,test,group_by,local,1,,,"SELECT status, COUNT(id) AS order_count
+FROM orders
+GROUP BY status;","SELECT status, COUNT(*) FROM orders GROUP BY status;","[[""cancelled"", 2], [""placed"", 2], [""shipped"", 11]]","[[""cancelled"", 2], [""placed"", 2], [""shipped"", 11]]",qwen2.5-coder:7b,ok,2771,447,22,42.6,stop,2026-11-26,"```sql
+SELECT status, COUNT(id) AS order_count
+FROM orders
+GROUP BY status;
+```"
+q020,test,group_by,local,1,,,"SELECT country, COUNT(id) AS customer_count
+FROM customers
+GROUP BY country;","SELECT country, COUNT(*) FROM customers GROUP BY country;","[[""China"", 1], [""Ghana"", 1], [""Japan"", 1], [""Nigeria"", 1], [""Poland"", 1], [""Senegal"", 1], [""Spain"", 1], [""Tunisia"", 1], [""UK"", 2]]","[[""China"", 1], [""Ghana"", 1], [""Japan"", 1], [""Nigeria"", 1], [""Poland"", 1], [""Senegal"", 1], [""Spain"", 1], [""Tunisia"", 1], [""UK"", 2]]",qwen2.5-coder:7b,ok,2786,446,22,42.9,stop,2026-11-26,"```sql
+SELECT country, COUNT(id) AS customer_count
+FROM customers
+GROUP BY country;
+```"
+q021,test,group_by+having,local,1,,,"SELECT genre, COUNT(*) AS num_books
+FROM books
+GROUP BY genre
+HAVING COUNT(*) > 4;","SELECT genre, COUNT(*) FROM books GROUP BY genre HAVING COUNT(*) > 4;","[[""Fiction"", 5]]","[[""Fiction"", 5]]",qwen2.5-coder:7b,ok,3004,446,29,40.1,stop,2026-11-26,"```sql
+SELECT genre, COUNT(*) AS num_books
+FROM books
+GROUP BY genre
+HAVING COUNT(*) > 4;
+```"
+q022,test,join,local,1,,,"SELECT b.title
+FROM books b
+JOIN authors a ON b.author_id = a.id
+WHERE a.name = 'Kenji Watanabe';",SELECT b.title FROM books b JOIN authors a ON a.id = b.author_id WHERE a.name = 'Kenji Watanabe';,"[[""Quiet Reactor""], [""Neon Monsoon""], [""The Quiet Algorithm""]]","[[""Quiet Reactor""], [""Neon Monsoon""], [""The Quiet Algorithm""]]",qwen2.5-coder:7b,ok,3187,442,35,38.8,stop,2026-11-26,"```sql
+SELECT b.title
+FROM books b
+JOIN authors a ON b.author_id = a.id
+WHERE a.name = 'Kenji Watanabe';
+```"
+q023,test,join+filter,local,1,,,"SELECT b.title, a.country
+FROM books b
+JOIN authors a ON b.author_id = a.id
+WHERE b.price > 20;","SELECT b.title, a.country FROM books b JOIN authors a ON a.id = b.author_id WHERE b.price > 20;","[[""Neon Monsoon"", ""Japan""], [""Silk Algorithms"", ""China""], [""The Copper Market"", ""Nigeria""], [""The Salt Cartographer"", ""Poland""], [""The Quiet Algorithm"", ""Japan""], [""Low Tide Republic"", ""Spain""]]","[[""Neon Monsoon"", ""Japan""], [""Silk Algorithms"", ""China""], [""The Copper Market"", ""Nigeria""], [""The Salt Cartographer"", ""Poland""], [""The Quiet Algorithm"", ""Japan""], [""Low Tide Republic"", ""Spain""]]",qwen2.5-coder:7b,ok,3117,446,35,41.8,stop,2026-11-26,"```sql
+SELECT b.title, a.country
+FROM books b
+JOIN authors a ON b.author_id = a.id
+WHERE b.price > 20;
+```"
+q024,test,join+group_by,local,1,,,"SELECT a.country, SUM(b.stock) AS total_stock
+FROM authors a
+JOIN books b ON a.id = b.author_id
+GROUP BY a.country;","SELECT a.country, SUM(b.stock) FROM books b JOIN authors a ON a.id = b.author_id GROUP BY a.country;","[[""China"", 59], [""Japan"", 41], [""Nigeria"", 52], [""Poland"", 28], [""Senegal"", 59], [""Spain"", 56], [""Tunisia"", 58], [""UK"", 41]]","[[""China"", 59], [""Japan"", 41], [""Nigeria"", 52], [""Poland"", 28], [""Senegal"", 59], [""Spain"", 56], [""Tunisia"", 58], [""UK"", 41]]",qwen2.5-coder:7b,ok,3327,454,37,32.4,stop,2026-11-26,"```sql
+SELECT a.country, SUM(b.stock) AS total_stock
+FROM authors a
+JOIN books b ON a.id = b.author_id
+GROUP BY a.country;
+```"
+q025,test,join+aggregate,local,1,,,"SELECT COUNT(*) 
+FROM books 
+JOIN authors ON books.author_id = authors.id 
+WHERE authors.country = 'China';",SELECT COUNT(*) FROM books b JOIN authors a ON a.id = b.author_id WHERE a.country = 'China';,[[3]],[[3]],qwen2.5-coder:7b,ok,2965,438,29,40.1,stop,2026-11-26,"```sql
+SELECT COUNT(*) 
+FROM books 
+JOIN authors ON books.author_id = authors.id 
+WHERE authors.country = 'China';
+```"
+q026,test,join3+distinct,local,1,,,"SELECT DISTINCT b.title
+FROM books b
+JOIN order_items oi ON b.id = oi.book_id
+JOIN orders o ON oi.order_id = o.id
+JOIN customers c ON o.customer_id = c.id
+WHERE c.name = 'Hana Suzuki';",SELECT DISTINCT b.title FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id JOIN books b ON b.id = oi.book_id WHERE c.name = 'Hana Suzuki';,"[[""The Glass Orchard""], [""River of Names""], [""The Baobab Letters""], [""Minaret Blue""], [""Bone China""], [""Neon Monsoon""], [""Silk Algorithms""]]","[[""The Glass Orchard""], [""River of Names""], [""The Baobab Letters""], [""Minaret Blue""], [""Bone China""], [""Neon Monsoon""], [""Silk Algorithms""]]",qwen2.5-coder:7b,ok,3592,445,57,43.1,stop,2026-11-26,"```sql
+SELECT DISTINCT b.title
+FROM books b
+JOIN order_items oi ON b.id = oi.book_id
+JOIN orders o ON oi.order_id = o.id
+JOIN customers c ON o.customer_id = c.id
+WHERE c.name = 'Hana Suzuki';
+```"
+q027,test,join3+aggregate,local,1,,,"SELECT SUM(order_items.quantity * order_items.unit_price) AS total_value
+FROM order_items
+JOIN orders ON order_items.order_id = orders.id
+JOIN customers ON orders.customer_id = customers.id
+WHERE customers.name = 'Diego Fernandez';","SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id WHERE c.name = 'Diego Fernandez';",[[77.73]],[[77.73]],qwen2.5-coder:7b,ok,3618,457,54,41.1,stop,2026-11-26,"```sql
+SELECT SUM(order_items.quantity * order_items.unit_price) AS total_value
+FROM order_items
+JOIN orders ON order_items.order_id = orders.id
+JOIN customers ON orders.customer_id = customers.id
+WHERE customers.name = 'Diego Fernandez';
+```"
+q028,test,join+group_by,local,1,,,"SELECT 
+    b.genre, 
+    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_revenue
+FROM 
+    books b
+JOIN 
+    order_items oi ON b.id = oi.book_id
+GROUP BY 
+    b.genre;","SELECT b.genre, ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM order_items oi JOIN books b ON b.id = oi.book_id GROUP BY b.genre;","[[""Fantasy"", 39.0], [""Fiction"", 271.77], [""Mystery"", 80.99], [""Non-Fiction"", 73.5], [""Poetry"", 46.48], [""Sci-Fi"", 160.58]]","[[""Fantasy"", 39.0], [""Fiction"", 271.77], [""Mystery"", 80.99], [""Non-Fiction"", 73.5], [""Poetry"", 46.48], [""Sci-Fi"", 160.58]]",qwen2.5-coder:7b,ok,3634,463,59,43.3,stop,2026-11-26,"```sql
+SELECT 
+    b.genre, 
+    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_revenue
+FROM 
+    books b
+JOIN 
+    order_items oi ON b.id = oi.book_id
+GROUP BY 
+    b.genre;
+```"
+q029,test,join3+group_by+limit,local,1,,,"SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_spend
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+WHERE o.status = 'shipped'
+GROUP BY c.id
+ORDER BY total_spend DESC
+LIMIT 1;","SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id WHERE o.status = 'shipped' GROUP BY c.id ORDER BY total DESC LIMIT 1;","[[""Hana Suzuki"", 155.2]]","[[""Hana Suzuki"", 155.2]]",qwen2.5-coder:7b,ok,4114,458,79,42.1,stop,2026-11-26,"```sql
+SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_spend
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+WHERE o.status = 'shipped'
+GROUP BY c.id
+ORDER BY total_spend DESC
+LIMIT 1;
+```"
+q030,test,aggregate+distinct,local,1,,,"SELECT COUNT(DISTINCT customer_id) AS distinct_customers
+FROM orders
+WHERE status = 'shipped';",SELECT COUNT(DISTINCT customer_id) FROM orders WHERE status = 'shipped';,[[8]],[[8]],qwen2.5-coder:7b,ok,3018,439,28,34.5,stop,2026-11-26,"```sql
+SELECT COUNT(DISTINCT customer_id) AS distinct_customers
+FROM orders
+WHERE status = 'shipped';
+```"
+q031,test,subquery,local,1,,,"SELECT title, price
+FROM books
+WHERE price > (SELECT AVG(price) FROM books);","SELECT title, price FROM books WHERE price > (SELECT AVG(price) FROM books);","[[""Quiet Reactor"", 19.99], [""Neon Monsoon"", 21.0], [""Silk Algorithms"", 22.5], [""The Copper Market"", 24.0], [""Frostbound"", 18.75], [""The Salt Cartographer"", 20.25], [""The Quiet Algorithm"", 26.5], [""The Ember Ledger"", 17.5], [""Low Tide Republic"", 23.0]]","[[""Quiet Reactor"", 19.99], [""Neon Monsoon"", 21.0], [""Silk Algorithms"", 22.5], [""The Copper Market"", 24.0], [""Frostbound"", 18.75], [""The Salt Cartographer"", 20.25], [""The Quiet Algorithm"", 26.5], [""The Ember Ledger"", 17.5], [""Low Tide Republic"", 23.0]]",qwen2.5-coder:7b,ok,2819,445,24,44.7,stop,2026-11-26,"```sql
+SELECT title, price
+FROM books
+WHERE price > (SELECT AVG(price) FROM books);
+```"
+q032,test,subquery+anti,local,1,,,"SELECT name
+FROM customers
+WHERE id NOT IN (
+    SELECT customer_id
+    FROM orders
+    WHERE status = 'cancelled'
+);",SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders WHERE status = 'cancelled');,"[[""Hana Suzuki""], [""Oliver Smith""], [""Amina Haddad""], [""Wei Zhang""], [""Chidi Eze""], [""Marta Kowalska""], [""Fatou Ndiaye""], [""James Carter""]]","[[""Hana Suzuki""], [""Oliver Smith""], [""Amina Haddad""], [""Wei Zhang""], [""Chidi Eze""], [""Marta Kowalska""], [""Fatou Ndiaye""], [""James Carter""]]",qwen2.5-coder:7b,ok,3140,441,33,40.3,stop,2026-11-26,"```sql
+SELECT name
+FROM customers
+WHERE id NOT IN (
+    SELECT customer_id
+    FROM orders
+    WHERE status = 'cancelled'
+);
+```"
+q033,test,subquery+anti,local,1,,,"SELECT title
+FROM books
+WHERE id NOT IN (
+    SELECT book_id
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.id
+    WHERE orders.status = 'cancelled'
+);",SELECT title FROM books WHERE id NOT IN (SELECT oi.book_id FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status = 'cancelled');,"[[""The Glass Orchard""], [""Salt and Shadow""], [""Quiet Reactor""], [""The Baobab Letters""], [""River of Names""], [""Clockwork Harbor""], [""The Last Ledger""], [""Porcelain Winter""], [""Silk Algorithms""], [""The Copper Market""], [""Frostbound""], [""Desert Static""], [""Minaret Blue""], [""The Quiet Algorithm""], [""Bone China""], [""The Ember Ledger""], [""Low Tide Republic""]]","[[""The Glass Orchard""], [""Salt and Shadow""], [""Quiet Reactor""], [""The Baobab Letters""], [""River of Names""], [""Clockwork Harbor""], [""The Last Ledger""], [""Porcelain Winter""], [""Silk Algorithms""], [""The Copper Market""], [""Frostbound""], [""Desert Static""], [""Minaret Blue""], [""The Quiet Algorithm""], [""Bone China""], [""The Ember Ledger""], [""Low Tide Republic""]]",qwen2.5-coder:7b,ok,3502,441,47,33.4,stop,2026-11-26,"```sql
+SELECT title
+FROM books
+WHERE id NOT IN (
+    SELECT book_id
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.id
+    WHERE orders.status = 'cancelled'
+);
+```"
+q034,test,filter+date,local,0,wrong_result,,"SELECT COUNT(*) 
+FROM orders 
+WHERE order_date BETWEEN '2023-01-01' AND '2023-03-31' AND status = 'placed';",SELECT COUNT(*) FROM orders WHERE order_date BETWEEN '2023-01-01' AND '2023-03-31';,[[6]],[[1]],qwen2.5-coder:7b,ok,3407,451,47,39.9,stop,2026-11-26,"```sql
+SELECT COUNT(*) 
+FROM orders 
+WHERE order_date BETWEEN '2023-01-01' AND '2023-03-31' AND status = 'placed';
+```"
+q035,test,date+group_by,local,1,,,"SELECT 
+    strftime('%Y-%m', order_date) AS month,
+    COUNT(id) AS order_count
+FROM 
+    orders
+WHERE 
+    order_date LIKE '2023-%'
+GROUP BY 
+    month
+ORDER BY 
+    month;","SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) FROM orders WHERE order_date LIKE '2023-%' GROUP BY month ORDER BY month;","[[""2023-01"", 2], [""2023-02"", 2], [""2023-03"", 2], [""2023-04"", 2], [""2023-05"", 2], [""2023-06"", 2], [""2023-07"", 1], [""2023-08"", 1], [""2023-09"", 1]]","[[""2023-01"", 2], [""2023-02"", 2], [""2023-03"", 2], [""2023-04"", 2], [""2023-05"", 2], [""2023-06"", 2], [""2023-07"", 1], [""2023-08"", 1], [""2023-09"", 1]]",qwen2.5-coder:7b,ok,3582,461,58,38.9,stop,2026-11-26,"```sql
+SELECT 
+    strftime('%Y-%m', order_date) AS month,
+    COUNT(id) AS order_count
+FROM 
+    orders
+WHERE 
+    order_date LIKE '2023-%'
+GROUP BY 
+    month
+ORDER BY 
+    month;
+```"
+q036,test,order+limit,local,1,,,"SELECT title 
+FROM books 
+ORDER BY price ASC 
+LIMIT 5;",SELECT title FROM books ORDER BY price ASC LIMIT 5;,"[[""Minaret Blue""], [""River of Names""], [""Harmattan Heart""], [""The Baobab Letters""], [""Porcelain Winter""]]","[[""Minaret Blue""], [""River of Names""], [""Harmattan Heart""], [""The Baobab Letters""], [""Porcelain Winter""]]",qwen2.5-coder:7b,ok,2702,445,20,42.0,stop,2026-11-26,"```sql
+SELECT title 
+FROM books 
+ORDER BY price ASC 
+LIMIT 5;
+```"
+q037,test,order+limit,local,1,,,SELECT title FROM books ORDER BY stock ASC LIMIT 1;,SELECT title FROM books ORDER BY stock ASC LIMIT 1;,"[[""The Quiet Algorithm""]]","[[""The Quiet Algorithm""]]",qwen2.5-coder:7b,ok,2712,440,17,42.6,stop,2026-11-26,"```sql
+SELECT title FROM books ORDER BY stock ASC LIMIT 1;
+```"
+q038,test,subquery+ties,local,1,,,"SELECT title
+FROM books
+WHERE published_year = (SELECT MAX(published_year) FROM books);",SELECT title FROM books WHERE published_year = (SELECT MAX(published_year) FROM books);,"[[""Silk Algorithms""], [""The Ember Ledger""]]","[[""Silk Algorithms""], [""The Ember Ledger""]]",qwen2.5-coder:7b,ok,2793,455,25,42.8,stop,2026-11-26,"```sql
+SELECT title
+FROM books
+WHERE published_year = (SELECT MAX(published_year) FROM books);
+```"
+q039,test,join+group_by+having,local,1,,,"SELECT a.name
+FROM authors a
+JOIN books b ON a.id = b.author_id
+GROUP BY a.id
+HAVING COUNT(b.id) = 3;",SELECT a.name FROM authors a JOIN books b ON b.author_id = a.id GROUP BY a.id HAVING COUNT(*) = 3;,"[[""Isabel Ortega""], [""Kenji Watanabe""], [""Lucas Bennett""], [""Mei Lin""]]","[[""Isabel Ortega""], [""Kenji Watanabe""], [""Lucas Bennett""], [""Mei Lin""]]",qwen2.5-coder:7b,ok,3158,441,39,40.9,stop,2026-11-26,"```sql
+SELECT a.name
+FROM authors a
+JOIN books b ON a.id = b.author_id
+GROUP BY a.id
+HAVING COUNT(b.id) = 3;
+```"
+q040,test,case+group_by,local,1,,,"SELECT 
+    CASE 
+        WHEN price < 12 THEN 'budget'
+        WHEN price >= 12 AND price < 20 THEN 'standard'
+        ELSE 'premium'
+    END AS price_band,
+    COUNT(*) AS book_count
+FROM 
+    books
+GROUP BY 
+    price_band;","SELECT CASE WHEN price < 12 THEN 'budget' WHEN price < 20 THEN 'standard' ELSE 'premium' END AS band, COUNT(*) FROM books GROUP BY band;","[[""budget"", 3], [""premium"", 6], [""standard"", 11]]","[[""budget"", 3], [""premium"", 6], [""standard"", 11]]",qwen2.5-coder:7b,ok,3855,484,68,42.5,stop,2026-11-26,"```sql
+SELECT 
+    CASE 
+        WHEN price < 12 THEN 'budget'
+        WHEN price >= 12 AND price < 20 THEN 'standard'
+        ELSE 'premium'
+    END AS price_band,
+    COUNT(*) AS book_count
+FROM 
+    books
+GROUP BY 
+    price_band;
+```"
+q041,test,aggregate,local,0,wrong_result,,"SELECT ROUND(SUM(quantity), 2) AS average_quantity
+FROM order_items;","SELECT ROUND(SUM(quantity) * 1.0 / COUNT(DISTINCT order_id), 2) FROM order_items;",[[2.87]],[[43.0]],qwen2.5-coder:7b,ok,2827,451,22,36.4,stop,2026-11-26,"```sql
+SELECT ROUND(SUM(quantity), 2) AS average_quantity
+FROM order_items;
+```"
+q042,test,group_by+having,local,1,,,"SELECT order_id
+FROM order_items
+GROUP BY order_id
+HAVING COUNT(DISTINCT book_id) > 1
+ORDER BY order_id;",SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT book_id) > 1 ORDER BY order_id;,"[[1], [2], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15]]","[[1], [2], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15]]",qwen2.5-coder:7b,ok,3160,445,36,37.4,stop,2026-11-26,"```sql
+SELECT order_id
+FROM order_items
+GROUP BY order_id
+HAVING COUNT(DISTINCT book_id) > 1
+ORDER BY order_id;
+```"
+q043,test,join+aggregate,local,1,,,"SELECT SUM(order_items.quantity) AS total_copies_sold
+FROM order_items
+JOIN books ON order_items.book_id = books.id
+WHERE books.genre = 'Sci-Fi';",SELECT SUM(oi.quantity) FROM order_items oi JOIN books b ON b.id = oi.book_id WHERE b.genre = 'Sci-Fi';,[[8]],[[8]],qwen2.5-coder:7b,ok,3131,447,40,43.0,stop,2026-11-26,"```sql
+SELECT SUM(order_items.quantity) AS total_copies_sold
+FROM order_items
+JOIN books ON order_items.book_id = books.id
+WHERE books.genre = 'Sci-Fi';
+```"
+q044,test,join3+having,local,1,,,"SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_spent
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+GROUP BY c.id
+HAVING total_spent > 50;","SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id GROUP BY c.id HAVING SUM(oi.quantity * oi.unit_price) > 50;","[[""Hana Suzuki"", 155.2], [""Diego Fernandez"", 77.73], [""Grace Mensah"", 54.99], [""Wei Zhang"", 92.89], [""Chidi Eze"", 88.16], [""James Carter"", 50.1]]","[[""Hana Suzuki"", 155.2], [""Diego Fernandez"", 77.73], [""Grace Mensah"", 54.99], [""Wei Zhang"", 92.89], [""Chidi Eze"", 88.16], [""James Carter"", 50.1]]",qwen2.5-coder:7b,ok,3924,465,70,42.4,stop,2026-11-26,"```sql
+SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_spent
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+GROUP BY c.id
+HAVING total_spent > 50;
+```"
+q045,test,join+group_by,local,0,wrong_result,,"SELECT c.country, COUNT(o.id) AS order_count
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+WHERE o.status = 'placed'
+GROUP BY c.country;","SELECT c.country, COUNT(o.id) FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.country;","[[""China"", 2], [""Ghana"", 2], [""Japan"", 3], [""Nigeria"", 1], [""Poland"", 1], [""Senegal"", 1], [""Spain"", 2], [""Tunisia"", 1], [""UK"", 2]]","[[""Tunisia"", 1], [""UK"", 1]]",qwen2.5-coder:7b,ok,3336,453,44,40.5,stop,2026-11-26,"```sql
+SELECT c.country, COUNT(o.id) AS order_count
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+WHERE o.status = 'placed'
+GROUP BY c.country;
+```"
+q046,test,subquery,local,0,wrong_result,,"SELECT DISTINCT c.name
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+JOIN books b ON oi.book_id = b.id
+JOIN authors a ON b.author_id = a.id
+WHERE c.country = a.country;",SELECT name FROM customers WHERE country IN (SELECT country FROM authors);,"[[""Hana Suzuki""], [""Diego Fernandez""], [""Oliver Smith""], [""Amina Haddad""], [""Wei Zhang""], [""Chidi Eze""], [""Marta Kowalska""], [""Fatou Ndiaye""], [""James Carter""]]","[[""Oliver Smith""], [""Wei Zhang""], [""Chidi Eze""], [""Hana Suzuki""]]",qwen2.5-coder:7b,ok,3824,449,66,41.0,stop,2026-11-26,"```sql
+SELECT DISTINCT c.name
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+JOIN books b ON oi.book_id = b.id
+JOIN authors a ON b.author_id = a.id
+WHERE c.country = a.country;
+```"
+q047,test,aggregate+date,local,1,,,"SELECT MIN(signup_date) AS earliest_signup_date
+FROM customers
+WHERE country = 'UK';",SELECT MIN(signup_date) FROM customers WHERE country = 'UK';,"[[""2018-06-10""]]","[[""2018-06-10""]]",qwen2.5-coder:7b,ok,2899,440,25,34.3,stop,2026-11-26,"```sql
+SELECT MIN(signup_date) AS earliest_signup_date
+FROM customers
+WHERE country = 'UK';
+```"
+q048,test,join+date,local,1,,,"SELECT c.name, o.order_date
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+WHERE o.order_date LIKE '2023-06-%'
+ORDER BY o.order_date;","SELECT c.name, o.order_date FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.order_date LIKE '2023-06-%' ORDER BY o.order_date;","[[""Fatou Ndiaye"", ""2023-06-14""], [""James Carter"", ""2023-06-30""]]","[[""Fatou Ndiaye"", ""2023-06-14""], [""James Carter"", ""2023-06-30""]]",qwen2.5-coder:7b,ok,3415,452,49,43.2,stop,2026-11-26,"```sql
+SELECT c.name, o.order_date
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+WHERE o.order_date LIKE '2023-06-%'
+ORDER BY o.order_date;
+```"
+q049,test,join3+group_by,local,1,,,"SELECT 
+    c.name,
+    SUM(oi.quantity) AS total_copies_bought
+FROM 
+    customers c
+JOIN 
+    orders o ON c.id = o.customer_id
+JOIN 
+    order_items oi ON o.id = oi.order_id
+WHERE 
+    o.status != 'cancelled'
+GROUP BY 
+    c.id
+HAVING 
+    total_copies_bought > 0;","SELECT c.name, SUM(oi.quantity) FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id WHERE o.status <> 'cancelled' GROUP BY c.id;","[[""Hana Suzuki"", 11], [""Diego Fernandez"", 3], [""Grace Mensah"", 3], [""Oliver Smith"", 2], [""Amina Haddad"", 2], [""Wei Zhang"", 5], [""Chidi Eze"", 7], [""Marta Kowalska"", 2], [""Fatou Ndiaye"", 2], [""James Carter"", 3]]","[[""Hana Suzuki"", 11], [""Diego Fernandez"", 3], [""Grace Mensah"", 3], [""Oliver Smith"", 2], [""Amina Haddad"", 2], [""Wei Zhang"", 5], [""Chidi Eze"", 7], [""Marta Kowalska"", 2], [""Fatou Ndiaye"", 2], [""James Carter"", 3]]",qwen2.5-coder:7b,ok,4282,468,86,42.7,stop,2026-11-26,"```sql
+SELECT 
+    c.name,
+    SUM(oi.quantity) AS total_copies_bought
+FROM 
+    customers c
+JOIN 
+    orders o ON c.id = o.customer_id
+JOIN 
+    order_items oi ON o.id = oi.order_id
+WHERE 
+    o.status != 'cancelled'
+GROUP BY 
+    c.id
+HAVING 
+    total_copies_bought > 0;
+```"
+q050,test,aggregate+ratio,local,0,wrong_result,,"SELECT ROUND((SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(id)) * 100, 1) AS percentage_cancelled_orders
+FROM orders;","SELECT ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) FROM orders;",[[13.3]],[[0.0]],qwen2.5-coder:7b,ok,3458,454,47,37.2,stop,2026-11-26,"```sql
+SELECT ROUND((SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(id)) * 100, 1) AS percentage_cancelled_orders
+FROM orders;
+```"
+q051,test,group_by+limit,local,1,,,"SELECT genre
+FROM books
+GROUP BY genre
+ORDER BY AVG(price) DESC
+LIMIT 1;",SELECT genre FROM books GROUP BY genre ORDER BY AVG(price) DESC LIMIT 1;,"[[""Non-Fiction""]]","[[""Non-Fiction""]]",qwen2.5-coder:7b,ok,2892,443,26,43.7,stop,2026-11-26,"```sql
+SELECT genre
+FROM books
+GROUP BY genre
+ORDER BY AVG(price) DESC
+LIMIT 1;
+```"
+q052,test,join3+having,local,1,,,"SELECT a.name
+FROM authors a
+JOIN books b ON a.id = b.author_id
+JOIN order_items oi ON b.id = oi.book_id
+GROUP BY a.id
+HAVING SUM(oi.quantity) > 5;",SELECT a.name FROM authors a JOIN books b ON b.author_id = a.id JOIN order_items oi ON oi.book_id = b.id GROUP BY a.id HAVING SUM(oi.quantity) > 5;,"[[""Isabel Ortega""], [""Amara Diallo""], [""Mei Lin""], [""Samuel Okafor""]]","[[""Isabel Ortega""], [""Amara Diallo""], [""Mei Lin""], [""Samuel Okafor""]]",qwen2.5-coder:7b,ok,3440,451,52,43.0,stop,2026-11-26,"```sql
+SELECT a.name
+FROM authors a
+JOIN books b ON a.id = b.author_id
+JOIN order_items oi ON b.id = oi.book_id
+GROUP BY a.id
+HAVING SUM(oi.quantity) > 5;
+```"
+q053,test,group_by+having,local,1,,,"SELECT 
+    o.id AS order_id,
+    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_value
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.id = oi.order_id
+GROUP BY 
+    o.id
+HAVING 
+    total_value > 40;","SELECT order_id, ROUND(SUM(quantity * unit_price), 2) FROM order_items GROUP BY order_id HAVING SUM(quantity * unit_price) > 40;","[[2, 45.49], [4, 56.23], [7, 46.4], [8, 88.16], [11, 47.0], [12, 50.1], [14, 46.49], [15, 59.49]]","[[2, 45.49], [4, 56.23], [7, 46.4], [8, 88.16], [11, 47.0], [12, 50.1], [14, 46.49], [15, 59.49]]",qwen2.5-coder:7b,ok,4079,461,71,38.5,stop,2026-11-26,"```sql
+SELECT 
+    o.id AS order_id,
+    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_value
+FROM 
+    orders o
+JOIN 
+    order_items oi ON o.id = oi.order_id
+GROUP BY 
+    o.id
+HAVING 
+    total_value > 40;
+```"
+q054,test,order+offset,local,1,,,"SELECT title 
+FROM books 
+ORDER BY price DESC 
+LIMIT 1, 1;",SELECT title FROM books ORDER BY price DESC LIMIT 1 OFFSET 1;,"[[""The Copper Market""]]","[[""The Copper Market""]]",qwen2.5-coder:7b,ok,2798,439,23,40.8,stop,2026-11-26,"```sql
+SELECT title 
+FROM books 
+ORDER BY price DESC 
+LIMIT 1, 1;
+```"
+q055,test,aggregate+distinct,local,1,,,"SELECT COUNT(DISTINCT author_id) AS author_count
+FROM books
+WHERE genre = 'Sci-Fi';",SELECT COUNT(DISTINCT author_id) FROM books WHERE genre = 'Sci-Fi';,[[3]],[[3]],qwen2.5-coder:7b,ok,2896,441,27,43.2,stop,2026-11-26,"```sql
+SELECT COUNT(DISTINCT author_id) AS author_count
+FROM books
+WHERE genre = 'Sci-Fi';
+```"
+q056,test,filter+like,local,1,,,SELECT title FROM books WHERE title LIKE 'The%';,SELECT title FROM books WHERE title LIKE 'The %';,"[[""The Glass Orchard""], [""The Baobab Letters""], [""The Last Ledger""], [""The Copper Market""], [""The Salt Cartographer""], [""The Quiet Algorithm""], [""The Ember Ledger""]]","[[""The Glass Orchard""], [""The Baobab Letters""], [""The Last Ledger""], [""The Copper Market""], [""The Salt Cartographer""], [""The Quiet Algorithm""], [""The Ember Ledger""]]",qwen2.5-coder:7b,ok,2554,442,16,44.7,stop,2026-11-26,"```sql
+SELECT title FROM books WHERE title LIKE 'The%';
+```"
+q057,test,group_by+having,local,1,,,"SELECT published_year, COUNT(*) AS book_count
+FROM books
+GROUP BY published_year
+HAVING COUNT(*) >= 2;","SELECT published_year, COUNT(*) FROM books GROUP BY published_year HAVING COUNT(*) >= 2;","[[2016, 2], [2018, 2], [2019, 2], [2020, 3], [2021, 2], [2022, 2], [2023, 2], [2024, 2]]","[[2016, 2], [2018, 2], [2019, 2], [2020, 3], [2021, 2], [2022, 2], [2023, 2], [2024, 2]]",qwen2.5-coder:7b,ok,2962,455,31,43.6,stop,2026-11-26,"```sql
+SELECT published_year, COUNT(*) AS book_count
+FROM books
+GROUP BY published_year
+HAVING COUNT(*) >= 2;
+```"
+q058,test,join5+distinct,local,1,,,"SELECT DISTINCT c.name
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+JOIN books b ON oi.book_id = b.id
+JOIN authors a ON b.author_id = a.id
+WHERE c.country = a.country;",SELECT DISTINCT c.name FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id JOIN books b ON b.id = oi.book_id JOIN authors a ON a.id = b.author_id WHERE a.country = c.country;,"[[""Oliver Smith""], [""Wei Zhang""], [""Chidi Eze""], [""Hana Suzuki""]]","[[""Oliver Smith""], [""Wei Zhang""], [""Chidi Eze""], [""Hana Suzuki""]]",qwen2.5-coder:7b,ok,3832,452,66,42.6,stop,2026-11-26,"```sql
+SELECT DISTINCT c.name
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+JOIN order_items oi ON o.id = oi.order_id
+JOIN books b ON oi.book_id = b.id
+JOIN authors a ON b.author_id = a.id
+WHERE c.country = a.country;
+```"
+q059,test,join3+aggregate,local,1,,,"SELECT ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS total_value
+FROM order_items
+JOIN orders ON order_items.order_id = orders.id
+JOIN customers ON orders.customer_id = customers.id
+WHERE customers.country = 'UK';","SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id WHERE c.country = 'UK';",[[84.1]],[[84.1]],qwen2.5-coder:7b,ok,3650,458,57,40.8,stop,2026-11-26,"```sql
+SELECT ROUND(SUM(order_items.quantity * order_items.unit_price), 2) AS total_value
+FROM order_items
+JOIN orders ON order_items.order_id = orders.id
+JOIN customers ON orders.customer_id = customers.id
+WHERE customers.country = 'UK';
+```"
+q060,test,subquery+anti,local,0,wrong_result,,"SELECT genre
+FROM books
+WHERE id NOT IN (
+    SELECT book_id
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.id
+    WHERE orders.status = 'placed'
+);",SELECT DISTINCT genre FROM books WHERE genre NOT IN (SELECT b.genre FROM books b JOIN order_items oi ON oi.book_id = b.id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'placed');,"[[""Poetry""], [""Non-Fiction""], [""Fantasy""]]","[[""Fiction""], [""Sci-Fi""], [""Sci-Fi""], [""Fiction""], [""Poetry""], [""Mystery""], [""Fiction""], [""Fiction""], [""Non-Fiction""], [""Fantasy""], [""Fantasy""], [""Poetry""], [""Non-Fiction""], [""Mystery""], [""Mystery""], [""Non-Fiction""]]",qwen2.5-coder:7b,ok,3326,444,47,40.9,stop,2026-11-26,"```sql
+SELECT genre
+FROM books
+WHERE id NOT IN (
+    SELECT book_id
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.id
+    WHERE orders.status = 'placed'
+);
+```"

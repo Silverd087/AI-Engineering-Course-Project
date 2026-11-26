@@ -14,11 +14,19 @@
 
 6. **The scorer ignores ORDER BY.** Result sets are compared as sorted multisets, so a query with the right rows in the wrong order still scores as correct. We chose this on purpose (strict ordering would fail correct queries that break ties differently), but it means we do not measure sort order.
 
-## After the real run (fill in)
+7. **We could not run two of our three models.** The OpenAI key given for the course had no credit: every call returned HTTP 429 `insufficient_quota` / `credit_balance_exhausted`. The brief's central question, "which model is better", has no measured answer for gpt-5 and gpt-5-mini. We ran the local model only and say so in the report. API costs are list-price estimates from the local model's token counts, labelled as lower bounds (they leave out gpt-5's hidden reasoning tokens). We should have spent one cent on a test call on Day 1, not discovered the empty wallet on the day of the run.
 
-- Most common failure type per model, from `results/summary.csv`:
-- Surprises in the wrong answers (e.g. extra columns, integer division in q050, NOT IN vs NULLs):
-- Anything that broke during the run (rate limits, Ollama crashes, VRAM):
+## After the real run (2026-11-26, local model only)
+
+- **Result:** `qwen2.5-coder:7b` scored 44/50 on test (54/60 across dev+test), p50 3,126 ms, p95 3,924 ms, 40.5 tokens/s on the RTX 4060.
+- **Failure types:** all 6 test failures are `wrong_result`. There were 0 SQL errors, 0 parse errors, 0 timeouts. The prompt and parser work; the misses are logic.
+- **Surprises in the wrong answers:**
+  - q050: integer division, `SUM(CASE …) / COUNT(id)` gives 0 in SQLite. We expected this one when writing the item.
+  - q041: asked for the average quantity per line, it wrote `SUM(quantity)`.
+  - q034: invented a `status = 'placed'` filter the question never asked for.
+  - q060: `NOT IN` anti-join on the wrong level, so it returned one row per book instead of the genres with no sales.
+  - q045, q046: joined the right tables but filtered on the wrong condition, so a plausible-looking but wrong set of rows came back. These are the dangerous ones, because nothing in the output looks broken.
+- **Nothing broke during the run.** There were no Ollama crashes and no VRAM problems; the model fits in 8 GB.
 
 ## What we learned
 

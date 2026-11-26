@@ -1,0 +1,2 @@
+model,model_name,run_date,test_correct,test_total,accuracy,accuracy_pct,wrong_result,sql_error,parse_error,refusal,timeout,api_error,truncated,calls_timed,p50_ms,p95_ms,mean_input_tokens,mean_output_tokens,tokens_per_s,cost_per_1k_usd,monthly_usd_today,monthly_usd_100x
+local,qwen2.5-coder:7b,2026-11-26,44,50,44/50,88.0,6,0,0,0,0,0,0,60,3126.0,3924.0,448.5,39.0,40.5,3.4905,156.55,326.2

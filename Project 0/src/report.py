@@ -132,7 +132,21 @@ def build():
         f"<li>vs {E(cost['models'][m]['model_name'])}: <b>{b['requests_per_day']:,.0f} req/day</b>"
         f"{'' if b['within_one_box_capacity'] else f' — more than one GPU can serve ({b['one_box_capacity_per_month'] / 30:,.0f}/day), so never on this hardware'}</li>"
         for m, b in cost.get("break_even", {}).items())
+    est = cost.get("break_even_estimated", {})
+    if not be and est:
+        be = "".join(
+            f"<li>vs {E(b['model_name'])} (<b>estimated, not run</b>): API ≥ {_money(b['cost_per_1k_usd_lower_bound'])}/1k req "
+            f"(≥ {_money(b['monthly_100x_lower_bound'])}/month at 100×); break-even ≤ <b>{b['requests_per_day']:,.0f} req/day</b>"
+            f"{'' if b['within_one_box_capacity'] else ' — more than one GPU can serve'}</li>"
+            for b in est.values())
     local = next((s for s in summary if s["model"] == "local"), None)
+    ran = {s["model"] for s in summary}
+    not_run = [r for r in ("top", "cheap") if r not in ran]
+    no_api_note = (
+        f"<p class=choice><b>Only the local model was measured.</b> {' and '.join(E(config.MODELS[r]['name']) for r in not_run)} "
+        f"could not be run: the OpenAI key provided for the course had no credit (HTTP 429 <code>insufficient_quota</code>), "
+        f"so there is no measured comparison between models. API costs below are list-price estimates from the local model's token counts.</p>"
+        if not_run else "")
 
     doc = f"""<!doctype html><html><head><meta charset=utf-8><title>Project 0 Bake-Off report</title><style>
 @page {{ size: A4; margin: 11mm 12mm; }}
@@ -154,6 +168,7 @@ th {{ background:#eef2f7; font-size:7.4pt; }} .n {{ text-align:right; white-spac
 <h2>Results (test split, n = {n_test})</h2>
 <table><tr><th>Model</th><th class=n>Accuracy</th><th class=n>fails: wrong / sql / parse / other</th>
 <th class=n>p50 ms</th><th class=n>p95 ms</th><th class=n>$ / 1k req</th><th class=n>$ / month today</th><th class=n>$ / month 100×</th></tr>{res_rows}</table>
+{no_api_note}
 <p class=small>Latency: wall time from sending the request to the full answer, {summary[0]['calls_timed']} sequential calls per model (dev+test), nearest-rank percentiles.
 Today = {a['today_requests_per_day']:,} requests/day, 100× = {a['today_requests_per_day'] * 100:,}/day.
 {f"Local model generated {local['tokens_per_s']} tokens/s." if local and local.get('tokens_per_s') else ''} Built from results/per_item.csv by src/cost.py.</p>
@@ -173,7 +188,7 @@ Two team members each write their own SQL without looking at the reference and c
 question is ambiguous and it is rewritten (data/labelling_note.md). <b>Split:</b> {n_dev} dev items (used while writing the prompt), {n_test} frozen test items (the numbers reported).</p></section>
 
 <section><h2>3 · Setup</h2>
-<ul><li>Top: <code>{E(config.MODELS['top']['name'])}</code> · Cheap: <code>{E(config.MODELS['cheap']['name'])}</code> (OpenAI API) ·
+<ul><li>Top: <code>{E(config.MODELS['top']['name'])}</code> · Cheap: <code>{E(config.MODELS['cheap']['name'])}</code> (OpenAI API{', <b>not run: no API credit</b>' if not_run else ''}) ·
 Local: <code>{E(config.MODELS['local']['name'])}</code> via Ollama</li>
 <li>One prompt for all (src/prompt.txt: schema + question + “reply with one ```sql block”), one parser (src/run.py <code>extract_sql</code>),
 max {config.MAX_OUTPUT_TOKENS} output tokens, {config.REQUEST_TIMEOUT_S}s timeout, same {len(items)} items in the same order.</li>

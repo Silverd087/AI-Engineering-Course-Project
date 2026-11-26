@@ -134,6 +134,29 @@ def build(per_item_path, out_path):
                     "requests_per_month": vol, "requests_per_day": vol / 30,
                     "within_one_box_capacity": vol <= cap, "one_box_capacity_per_month": cap}
 
+    # No API model was run (e.g. the key had no credit): estimate the API side instead of leaving
+    # it blank. Same prompt -> same input tokens; output tokens are the local model's, so this is a
+    # LOWER BOUND for reasoning models (their hidden reasoning tokens are billed too). Marked estimated.
+    cost_model["break_even_estimated"] = {}
+    if local and not cost_model["break_even"]:
+        lm = next(s for s in summary if cost_model["models"][s["model"]].get("kind") == "self_hosted")
+        fixed = local["today"]["box_usd_per_month"] + local["today"]["ops_usd_per_month"]
+        cap = local["today"]["capacity_requests_per_month_per_box"]
+        for role in ("top", "cheap"):
+            api_name = config.MODELS[role]["name"]
+            price = config.PRICES_PER_MTOK.get(api_name)
+            if not price:
+                continue
+            per_req = (lm["mean_input_tokens"] * price["input"] + lm["mean_output_tokens"] * price["output"]) / 1e6
+            vol = fixed / per_req
+            cost_model["break_even_estimated"][role] = {
+                "model_name": api_name, "usd_per_req_lower_bound": per_req,
+                "cost_per_1k_usd_lower_bound": per_req * 1000,
+                "monthly_today_lower_bound": per_req * today_month,
+                "monthly_100x_lower_bound": per_req * today_month * 100,
+                "requests_per_month": vol, "requests_per_day": vol / 30,
+                "within_one_box_capacity": vol <= cap, "one_box_capacity_per_month": cap}
+
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", newline="", encoding="utf-8") as f:
@@ -149,6 +172,9 @@ def build(per_item_path, out_path):
     for m, b in cost_model["break_even"].items():
         print(f"break-even vs {m}: {b['requests_per_day']:,.0f} requests/day"
               f"{'' if b['within_one_box_capacity'] else ' (exceeds one box capacity)'}")
+    for m, b in cost_model["break_even_estimated"].items():
+        print(f"ESTIMATED (not run) {b['model_name']}: >= ${b['cost_per_1k_usd_lower_bound']:.3f}/1k req, "
+              f"break-even <= {b['requests_per_day']:,.0f} requests/day")
     print(f"-> {out_path}")
 
 

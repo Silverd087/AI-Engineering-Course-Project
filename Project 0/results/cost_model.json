@@ -1,0 +1,66 @@
+{
+  "assumptions": {
+    "today_requests_per_day": 1000,
+    "hardware_price_usd": 1300.0,
+    "hardware_life_hours": 8760,
+    "power_kw": 0.14,
+    "electricity_usd_per_kwh": 0.2,
+    "ops_hours_per_month": 4.0,
+    "engineer_usd_per_hour": 25.0,
+    "dedicated_hours_per_month": 730
+  },
+  "models": {
+    "local": {
+      "model_name": "qwen2.5-coder:7b",
+      "kind": "self_hosted",
+      "usd_per_req": 0.0034904975606291225,
+      "today": {
+        "hw_usd_per_hour": 0.17640182648401825,
+        "requests_per_hour": 1122.4044397331172,
+        "compute_usd_per_req": 0.00015716422729578894,
+        "ops_usd_per_month": 100.0,
+        "capacity_requests_per_month_per_box": 819355.2410051755,
+        "box_usd_per_month": 56.55111111111111,
+        "machines": 1,
+        "monthly_usd": 156.5511111111111
+      },
+      "x100": {
+        "hw_usd_per_hour": 0.17640182648401825,
+        "requests_per_hour": 1122.4044397331172,
+        "compute_usd_per_req": 0.00015716422729578894,
+        "ops_usd_per_month": 100.0,
+        "capacity_requests_per_month_per_box": 819355.2410051755,
+        "box_usd_per_month": 56.55111111111111,
+        "machines": 4,
+        "monthly_usd": 326.20444444444445
+      },
+      "monthly_today": 156.5511111111111,
+      "monthly_100x": 326.20444444444445
+    }
+  },
+  "break_even": {},
+  "break_even_estimated": {
+    "top": {
+      "model_name": "gpt-5",
+      "usd_per_req_lower_bound": 0.000950625,
+      "cost_per_1k_usd_lower_bound": 0.9506249999999999,
+      "monthly_today_lower_bound": 28.51875,
+      "monthly_100x_lower_bound": 2851.875,
+      "requests_per_month": 164682.29965665864,
+      "requests_per_day": 5489.409988555288,
+      "within_one_box_capacity": true,
+      "one_box_capacity_per_month": 819355.2410051755
+    },
+    "cheap": {
+      "model_name": "gpt-5-mini",
+      "usd_per_req_lower_bound": 0.000190125,
+      "cost_per_1k_usd_lower_bound": 0.190125,
+      "monthly_today_lower_bound": 5.70375,
+      "monthly_100x_lower_bound": 570.375,
+      "requests_per_month": 823411.4982832932,
+      "requests_per_day": 27447.04994277644,
+      "within_one_box_capacity": false,
+      "one_box_capacity_per_month": 819355.2410051755
+    }
+  }
+}

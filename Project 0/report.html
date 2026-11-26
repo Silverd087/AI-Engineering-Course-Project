@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset=utf-8><title>Project 0 Bake-Off report</title><style>
+@page { size: A4; margin: 11mm 12mm; }
+body { font: 8.1pt/1.28 "Segoe UI", system-ui, sans-serif; color:#16191d; margin:0; }
+h1 { font-size:14pt; margin:0; } .meta { color:#59616b; margin:1px 0 6px; }
+h2 { font-size:9.2pt; margin:7px 0 3px; color:#1d3f6e; border-bottom:1px solid #d6dbe2; padding-bottom:1px; }
+.cols { column-count:2; column-gap:6mm; } h2 { break-after:avoid; }
+p { margin:2px 0 4px; } ul { margin:2px 0 4px; padding-left:13px; } li { margin-bottom:2px; }
+code { font: 7.4pt Consolas, monospace; background:#f1f3f6; padding:0 2px; }
+table { width:100%; border-collapse:collapse; font-size:8pt; }
+th, td { border-bottom:1px solid #e1e4e9; padding:2.5px 4px; text-align:left; vertical-align:top; }
+th { background:#eef2f7; font-size:7.4pt; } .n { text-align:right; white-space:nowrap; }
+.why { color:#a32d2d; } .wm { margin:3px 0 0; } .choice { background:#eef4fb; border-left:3px solid #1d3f6e; padding:4px 7px; margin:3px 0; }
+.small { color:#59616b; font-size:7.4pt; }
+</style></head><body>
+<h1>Project 0 — Bake-Off: writing SQL from a question</h1>
+<div class=meta>CS496 AI Engineering · Fall 2026 · runs dated 2026-11-26 · repo: README.md, data/, src/, results/</div>
+
+<h2>Results (test split, n = 50)</h2>
+<table><tr><th>Model</th><th class=n>Accuracy</th><th class=n>fails: wrong / sql / parse / other</th>
+<th class=n>p50 ms</th><th class=n>p95 ms</th><th class=n>$ / 1k req</th><th class=n>$ / month today</th><th class=n>$ / month 100×</th></tr><tr><td><b>Open-weights, local</b><br><code>qwen2.5-coder:7b</code></td><td class=n><b>44/50</b> (88.0%)</td><td class=n>6/0/0/0</td><td class=n>3,126</td><td class=n>3,924</td><td class=n>$3.49</td><td class=n>$156.55</td><td class=n>$326.20</td></tr></table>
+<p class=choice><b>Only the local model was measured.</b> gpt-5 and gpt-5-mini could not be run: the OpenAI key provided for the course had no credit (HTTP 429 <code>insufficient_quota</code>), so there is no measured comparison between models. API costs below are list-price estimates from the local model's token counts.</p>
+<p class=small>Latency: wall time from sending the request to the full answer, 60 sequential calls per model (dev+test), nearest-rank percentiles.
+Today = 1,000 requests/day, 100× = 100,000/day.
+Local model generated 40.5 tokens/s. Built from results/per_item.csv by src/cost.py.</p>
+
+<div class=cols>
+<section><h2>1 · Task and an example item</h2>
+<p>Given a question in English and the schema of a 5-table bookstore database (authors, books, customers, orders, order_items),
+the model writes one SQLite query. We run the model's query and the reference query on the same database and compare the
+<b>result sets</b> (order-independent, floats to 1e-6), so different but equivalent SQL is still marked right. No LLM grades anything.</p>
+<p><b>q044</b>: <i>Which customers have spent more than 50 in total (quantity times unit price) across all their orders of any status? Return the name and the total rounded to 2 decimals.</i><br>Reference: <code>SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id GROUP BY c.id HAVING SUM(oi.quantity * oi.unit_price) &gt; 50;</code></p></section>
+
+<section><h2>2 · Data</h2>
+<p>60 hand-written items over a hand-written seed DB (20 books, 10 customers, 15 orders, 30 order lines), covering
+filters, aggregates, GROUP BY/HAVING, 2–5 table joins, subqueries, anti-joins, CASE and date functions. Every reference query
+was run to make sure it returns a non-empty answer, and ORDER BY … LIMIT items were checked for ties at the cut-off.
+Two team members each write their own SQL without looking at the reference and compare results; a disagreement means the
+question is ambiguous and it is rewritten (data/labelling_note.md). <b>Split:</b> 10 dev items (used while writing the prompt), 50 frozen test items (the numbers reported).</p></section>
+
+<section><h2>3 · Setup</h2>
+<ul><li>Top: <code>gpt-5</code> · Cheap: <code>gpt-5-mini</code> (OpenAI API, <b>not run: no API credit</b>) ·
+Local: <code>qwen2.5-coder:7b</code> via Ollama</li>
+<li>One prompt for all (src/prompt.txt: schema + question + “reply with one ```sql block”), one parser (src/run.py <code>extract_sql</code>),
+max 2048 output tokens, 120s timeout, same 60 items in the same order.</li>
+<li>Temperature 0 on the local model. <b>Deviation:</b> OpenAI reasoning models reject a <code>temperature</code> setting, so they
+run at their fixed default; both use reasoning effort “low” (reasoning tokens are billed as output and counted in cost).</li>
+<li>Hardware: Machine: ASUS laptop, Windows 11 Pro (10.0.26200); GPU: NVIDIA GeForce RTX 4060 Laptop GPU, 8 GB VRAM; RAM: 24 GB; Runtime: Ollama 0.40.17, model `qwen2.5-coder:7b` (Q4_K_M, ~4.7 GB, fits fully in VRAM); Speed: 40.5 generated tokens/s; p50 3,126 ms, p95 3,924 ms over 60 sequential calls (~1,120 requests/hour); Cost assumptions (src/config.py): laptop $1,300 over 3 years at 8 h/day, 0.14 kW at $0.20/kWh, 4 h/month ops at $25/h</li></ul></section>
+
+<section><h2>4 · Three wrong answers per model</h2><p class=wm><b>qwen2.5-coder:7b</b></p><ul><li><b>q034</b> <i>How many orders were placed from January 1 to March 31, 2023, inclusive?</i><br><code>SELECT COUNT(*) 
+FROM orders 
+WHERE order_date BETWEEN &#x27;2023-01-01&#x27; AND &#x27;2023-03-31&#x27; AND status = &#x27;placed&#x27;;</code><br><span class=why>wrong result: expected 6 · got 1</span></li><li><b>q041</b> <i>On average, how many copies (sum of quantity) does an order contain? Round to 2 …</i><br><code>SELECT ROUND(SUM(quantity), 2) AS average_quantity
+FROM order_items;</code><br><span class=why>wrong result: expected 2.87 · got 43.0</span></li><li><b>q045</b> <i>For each customer country, how many orders were placed by customers from that co…</i><br><code>SELECT c.country, COUNT(o.id) AS order_count
+FROM customers c
+JOIN orders o ON c.id = o.customer_id
+WHERE o.status = &#x27;pl</code><br><span class=why>wrong result: expected China, 2; Ghana, 2; Japan, 3 … · got Tunisia, 1; UK, 1</span></li></ul></section>
+
+<section><h2>5 · Our choice</h2><div class=choice><b>We could only measure one of the three models.</b> The OpenAI key given for the course had no credit, so gpt-5 and gpt-5-mini returned HTTP 429 <code>insufficient_quota</code> on the first call and we have no accuracy or latency for them. We cannot honestly say which model is best.
+What we can say: <code>qwen2.5-coder:7b</code> on our own laptop GPU got <b>44/50</b> on the frozen test set at p50 3.1 s / p95 3.9 s, about $3.49 per 1k requests at 1,000 requests/day (mostly our ops time). Its six failures are logic errors, not format errors (integer division, a dropped filter, a wrong anti-join). <b>Our provisional choice is the local model</b> for an internal tool at today's volume: 88% may be enough when a person reads the result, the data never leaves the machine, and there is no per-token bill.
+<b>We would change this</b> if (1) the API models, once run, beat 44/50 by a clear margin on the same items, because a wrong query that looks right is the expensive failure; (2) traffic passes the estimated break-even (≈5,500 req/day vs gpt-5, ≈27,000 vs gpt-5-mini, both upper bounds because reasoning tokens are not counted); or (3) we needed p95 under ~1 s, which this laptop cannot give.</div></section>
+
+<section><h2>6 · Cost at 100× traffic and break-even</h2>
+<p>API cost = mean tokens from the <code>usage</code> field × list price, so it scales linearly. Self-hosted = laptop GPU
+($1,300 over 8,760 h, 0.14 kW at $0.2/kWh) ÷ measured requests/hour,
+plus 4.0 h/month of our time at $25.0/h. At 100× it needs as many always-on boxes as throughput requires.
+Break-even = daily volume where one dedicated box + ops time costs the same as the API:</p><ul><li>vs gpt-5 (<b>estimated, not run</b>): API ≥ $0.951/1k req (≥ $2,851.88/month at 100×); break-even ≤ <b>5,489 req/day</b></li><li>vs gpt-5-mini (<b>estimated, not run</b>): API ≥ $0.190/1k req (≥ $570.38/month at 100×); break-even ≤ <b>27,447 req/day</b> — more than one GPU can serve</li></ul></section>
+</div></body></html>
