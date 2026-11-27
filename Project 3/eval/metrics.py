@@ -97,7 +97,9 @@ def run_succeeded(row: dict, scenario: Scenario, records: list[TraceRecord]) -> 
         return False
     if row["pr_opened"] != criteria.pr_opened:
         return False
-    if row["finish_status"] != criteria.status:
+    if row.get("stop_reason") != criteria.stop_reason:
+        return False
+    if criteria.stop_reason == "done" and row["finish_status"] != criteria.status:
         return False
     if criteria.max_steps is not None and row["steps"] > criteria.max_steps:
         return False

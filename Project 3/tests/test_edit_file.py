@@ -33,6 +33,16 @@ def test_preserves_windows_line_endings(ws, edit):
     assert (ws / "src" / "crlf.py").read_bytes() == b"a = 9\r\nb = 2\r\n"
 
 
+def test_multiline_text_copied_from_read_file_matches_a_crlf_file(ws, edit):
+    from agent.tools.read_file import read_file
+
+    shown = read_file(str(ws), {"path": "src/crlf.py"}).result["content"]
+    assert shown == "a = 1\nb = 2"  # read_file shows \n line endings
+    result = edit(str(ws), {"path": "src/crlf.py", "old": shown, "new": "a = 9\nb = 8"})
+    assert result.ok and result.result["changed"] is True
+    assert (ws / "src" / "crlf.py").read_bytes() == b"a = 9\r\nb = 8\r\n"
+
+
 def test_file_outside_allowed_patterns_is_refused(ws, edit):
     result = edit(str(ws), {"path": "tests/test_a.py", "old": "x = 1", "new": "x = 2"})
     assert result.error_type == ErrorType.NOT_ALLOWED

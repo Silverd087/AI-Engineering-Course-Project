@@ -32,7 +32,7 @@ def test_prose_then_trailing_json_call_is_recovered():
                             '{"name": "read_file", "arguments": {"path": "x.py"}}')
     out = recover_text_tool_calls(msg, NAMES)
     assert [c["name"] for c in out.tool_calls] == ["read_file"]
-    assert out.content == "Run the tests to ensure the change did not break anything."
+    assert out.content == msg.content  # kept, so the call stays visible in Ollama's history
 
 
 def test_mixed_or_prose_reply_is_left_alone():

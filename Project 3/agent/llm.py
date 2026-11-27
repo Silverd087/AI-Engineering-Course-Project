@@ -87,7 +87,12 @@ def recover_text_tool_calls(message, tool_names: set[str]):
         start = m.end() - 1
         calls = _parse_calls(text[start:], tool_names)
         if calls:
-            return message.model_copy(update={"content": text[:start].strip(), "tool_calls": calls})
+            # Only calls: empty content, so Ollama renders them in its own <tool_call> format.
+            # Prose first: keep the model's own text. Ollama's template renders an assistant
+            # turn's content and drops its tool_calls when both are set, so this is how the
+            # call stays visible to the model in later turns.
+            content = "" if not text[:start].strip() else raw
+            return message.model_copy(update={"content": content, "tool_calls": calls})
     return message
 
 

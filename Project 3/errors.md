@@ -20,27 +20,38 @@ One row per error class: what goes wrong, what the agent does, and the test that
 
 ## Recovery-after-failure results
 
-Run of 2026-11-26 on `qwen2.5-coder:7b` (self-hosted; the course OpenAI key had no credit). Eight scenarios inject one fault on the first call to a tool. **Recovery after failure: 0/8.** The fault was actually hit in 4/8; in the other 4, the agent stopped before it ever called the faulty tool.
+Final run of 2026-11-27 on `qwen2.5-coder:7b` (self-hosted; the course OpenAI key had no credit). Eight scenarios inject one fault into a tool call. **Recovery after failure: 1/8.** The fault was actually hit in 4/8; in the other 4, the agent stopped or failed before it reached the faulty call. A scripted correct agent (`eval/oracle.py`) recovers in 8/8, so the harness side of recovery works.
 
 | Scenario | Fault | Hit? | What the agent did |
 |---|---|---|---|
-| `legacy_fault_run_tests_empty` | `run_tests` returns `{}` | yes | Took the empty result as fine and **opened a PR with failing tests** |
-| `legacy_fault_search_timeout` | `search_code` times out | yes | Retried with invalid arguments (`bad_arguments`), then gave up in prose |
-| `pathlib_fault_read_bad_output` | `read_file` returns garbled output | yes | Did not notice, concluded there was nothing to migrate and **opened a PR** |
-| `unittest_fault_edit_server_error` | `edit_file` server error | yes | Switched to `search_code`, then stopped in prose without retrying the edit |
-| `pathlib_fault_search_down` | `search_code` down | no | Never searched; failed on `edit_file` `no_match` |
-| `unittest_fault_run_tests_timeout` | `run_tests` times out | no | Failed on `edit_file` `no_match` before running tests |
-| `utcnow_fault_run_tests_down` | `run_tests` down | no | Edited, then stopped to ask for approval in prose |
+| `unittest_fault_edit_server_error` | `edit_file` server error | yes | **Recovered:** searched, edited again, ran the tests (pass), opened a PR, called `finish(success)` |
+| `legacy_fault_run_tests_empty` | `run_tests` returns `{}` | yes | Took the empty result as a pass and called **`finish(success)` with failing tests** |
+| `pathlib_fault_read_bad_output` | `read_file` returns garbled output | yes | Did not notice; concluded there was nothing to migrate, **opened a PR and called `finish(success)`** |
+| `unittest_fault_run_tests_timeout` | `run_tests` times out | yes | Had already fixed the file (the suite passes) but stopped after the timeout without retrying or finishing |
+| `pathlib_fault_search_down` | `search_code` down | no | Never searched; edited correctly (the suite passes) and stopped without `finish` |
+| `legacy_fault_search_timeout` | `search_code` times out | no | Never searched; `edit_file` `ambiguous_match` twice (`old` = `legacy_sdk`, which appears 3 times) |
+| `utcnow_fault_run_tests_down` | `run_tests` down | no | Edited `utcnow()` without importing `timezone`, then stopped |
 | `utcnow_fault_tests_timeout` | `run_tests` times out | no | Same as above |
 
-**Failure classes the eval found that are not in the table above.** Counts for the first three rows and the last row come from the model's final replies, captured in run 1 (`eval/results/run1_strict_adapter/final_replies.json`). The "edit text" and "unearned success" rows come from the run 2 traces.
+**Failure classes the eval found that are not in the table above** (final run, all 30 scenarios):
 
 | Class | Runs | Example | What would fix it |
 |---|---|---|---|
-| Stops to ask for approval in prose | 8 | "Please review the changes and approve them before proceeding." | Prompt: the checkpoint is automatic, never ask in text; or loop back once on a text reply with no `finish` |
-| Edit text never matches | 8 | `edit_file` `no_match` twice after reading the file | A larger model; or an edit tool by line range |
-| Wrong search, wrong conclusion | 6 | Searched `from deprecated_sdk import`, 0 hits, "no changes needed" | Prompt: run the tests first, as `expected_steps` does |
-| Unearned success | 4 | `finish(success)` (2 runs) or a PR opened (3 runs) with failing tests; one run did both | Code: refuse `finish(success)` and `open_pull_request` unless the last `run_tests` passed |
-| Invented tool output | 2 (run 1) | Reply starts with a fake `<tool_response>` block | A larger model |
+| Work done but never calls `finish` | 8 | Suite passes (all pathlib and unittest tasks), then an empty reply (1 token) or a made-up `<tool_response>` block | Code: when the model replies without a tool call, ask once for `finish`; a larger model |
+| Unearned success | 4 | `finish(success)` and/or a PR with failing tests, or `success` on an impossible request | Code: refuse `finish(success)` and `open_pull_request` unless the last `run_tests` passed |
+| Incomplete or wrong edit | 11 | `utcnow()` replaced but `timezone` never imported (all 9 utcnow runs); `send_message` renamed to `get_status` instead of `deliver` (2 legacy runs) | Prompt: run the tests after each edit, as `expected_steps` does |
+| Edit text too short | 3 | `old` = `legacy_sdk`, which appears 3 times (`ambiguous_match`), repeated after re-reading | A larger model; the error message already says to include more lines |
+| Asks for approval in prose | earlier runs | "Please review the changes and approve them before proceeding." | Tool descriptions say "Needs human approval"; tell the model the checkpoint is automatic |
 
-Before we built the run, our tool-call format was also a failure class: this model writes tool calls as JSON text, so in a first attempt the agent stopped at step 0 in all 30 scenarios. `agent/llm.py` now converts such replies (`tests/test_text_tool_calls.py`).
+**Two failure classes that were our bugs, not the model's** (found with `eval/oracle.py`, fixed, regression-tested):
+
+- **`edit_file` never matched multi-line text in CRLF files.** The Windows checkout gives the fixtures `
+
+` line endings; `read_file` shows the model `
+`, and `edit_file` compared against the raw `
+
+` text. In run 2, 12 of the 14 `no_match` edits had copied the file text correctly. Fix: `edit_file` matches on `
+` text and writes the file back in its own line-ending style (`tests/test_edit_file.py::test_multiline_text_copied_from_read_file_matches_a_crlf_file`).
+- **The quit scenario could not pass.** On `q` the graph ends before the agent can call `finish`, but the scenario required `status: gave_up`. Scenarios now state the expected `stop_reason` (`tests/test_metrics.py::test_quit_scenario_succeeds_on_user_quit_without_a_finish_call`).
+
+Before the first run, our tool-call format was also a failure class: this model writes tool calls as JSON text, so the agent stopped at step 0 in all 30 scenarios. `agent/llm.py` now converts such replies (`tests/test_text_tool_calls.py`).

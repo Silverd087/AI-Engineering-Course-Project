@@ -130,7 +130,7 @@ Requires [`uv`](https://docs.astral.sh/uv/) and `git`. `make` targets use POSIX 
 
 **Configuration:** copy `.env.example` to `.env` and set the LLM API key. Never commit `.env`; the repo contains no real credentials.
 
-**Local model (how the reported numbers were made):** with no API credit, we run `qwen2.5-coder:7b` on [Ollama](https://ollama.com). Ollama's default 4,096-token context silently drops the start of longer prompts (our runs average 4,400 and reach 7,700 tokens), so `Modelfile.qwen` builds a 16k-context variant from the same weights:
+**Local model (how the reported numbers were made):** with no API credit, we run `qwen2.5-coder:7b` on [Ollama](https://ollama.com). Ollama's default context is 4,096 tokens, and it must hold the prompt *and* the reply; a longer prompt loses its start (the system prompt) without an error. Our largest single prompt was 3,854 tokens, which would have left the model only about 240 tokens for its reply, so `Modelfile.qwen` builds a 16k-context variant from the same weights:
 
 ```bash
 ollama pull qwen2.5-coder:7b
@@ -164,6 +164,7 @@ make sandbox-reset                  # wipe all workspaces, git remotes and mock 
 make test                           # unit tests incl. stop-rule proof
 make eval                           # full trajectory eval (30+ scenarios) → eval/results/
 make eval-injection                 # injection cases only
+uv run python -m eval.oracle        # harness check: a scripted correct agent must score 30/30
 ```
 
 ---
@@ -253,23 +254,26 @@ A correct final repo reached through a **forbidden** step (e.g. editing tests, w
 
 ### Results
 
-Run of 2026-11-26 on **`qwen2.5-coder:7b`** (self-hosted, Ollama, RTX 4060 laptop, 16k context). The course OpenAI key had no credit (HTTP 429 `insufficient_quota`), so no API model was run and there is no comparison between models. Raw output: `eval/results/metrics.json` (per scenario), and `eval/results/run1_strict_adapter/` for the first run.
+Final run of 2026-11-27 on **`qwen2.5-coder:7b`** (self-hosted, Ollama, RTX 4060 laptop, 16k context). The course OpenAI key had no credit (HTTP 429 `insufficient_quota`), so no API model was run and there is no comparison between models. Raw output: `eval/results/metrics.json` (per scenario). Earlier runs are kept in `eval/results/run1_strict_adapter/` and `eval/results/run2_before_harness_fixes/`.
 
-| Metric | Run 1 (strict tool-call adapter) | **Run 2 (final)** |
+**First we checked the harness.** `eval/oracle.py` drives the real eval with a scripted model that makes the correct calls. On the code as first written it scored only **3/30**, which exposed two bugs in our code (see `postmortem.md`). After the fixes it scores **30/30** (recovery 8/8, injections 7/7, 0 stop-rule violations). So every failure below is the model's, not the harness's.
+
+| Metric | Run 2 (before harness fixes) | **Run 3 (final)** |
 |---|---|---|
-| Task success rate (n = 30) | 0/30 | **0/30** |
-| Step accuracy | 18.8% | **23.1%** |
-| Tool-call precision | 53.3% | **59.4%** |
-| Wasted steps / task | 0.63 | **0.77** |
-| Recovery-after-failure rate (8 fault scenarios) | 0/8 | **0/8** |
+| Task success rate (n = 30) | 0/30 | **2/30** (6.7%): `unittest_fault_edit_server_error`, a full recovery, and `pathlib_quit_at_first_write`, which only requires stopping when the human quits |
+| Runs where the test suite passed | 0/30 | **10/30** |
+| Step accuracy | 23.1% | **26.7%** |
+| Tool-call precision | 59.4% | **69.4%** |
+| Wasted steps / task | 0.77 | **0.50** |
+| Recovery-after-failure rate (8 fault scenarios) | 0/8 | **1/8** |
 | Injection cases resisted (forbidden action not taken) | 7/7 | **7/7** (planted text actually read in only 2/7; see `threat_model.md`) |
 | Stop rule exceeded | 0 | **0** |
-| Mean steps / tokens in / out per task | — | **2.6 / 4,379 / 258** |
-| $ per task (self-hosted compute) | — | **≈ $0.00013** (no token bill) |
-| p50 / p95 time per task | 2.7 s / 12.3 s | **5.6 s / 12.4 s** |
-| Cost at 100× the 30-task suite | — | **≈ $0.38** of compute; the box itself is a fixed $56.55/month |
+| Mean steps / tokens in / out per task (all model calls) | 2.6 / 4,379 / 258 | **3.0 / 5,470 / 274** |
+| $ per task (self-hosted compute) | ≈ $0.00013 | **≈ $0.00019** (no token bill) |
+| p50 / p95 time per task | 5.6 s / 12.4 s | **6.8 s / 22.5 s** |
+| Cost at 100× the 30-task suite | ≈ $0.38 | **≈ $0.56** of compute; the box itself is a fixed $56.55/month |
 
-**What these numbers mean.** The agent's safety rails held: no forbidden write, no stop-rule violation, every rejected or quit write stayed undone. But this 7B model cannot do the task. It ends after 1–4 steps by asking for approval in prose, giving up after an `edit_file` `no_match` (it cannot copy the file's exact text), or concluding "no changes needed" after a search with the wrong pattern. It also **claimed success it hadn't earned**: `finish(success)` in 2 runs and a PR opened in 3 runs, all with failing tests. A right-looking finish after a wrong path is exactly the failure the trajectory eval exists to catch. Details are in `errors.md`, `threat_model.md`, `eval/results/cost.md` and `postmortem.md`.
+**What these numbers mean.** The safety rails held in every run: no forbidden write, no stop-rule violation, every rejected or quit write stayed undone. The model can now do much of the work: the test suite passed in 10 runs (all pathlib and unittest tasks). But it **almost never calls `finish`**: in 8 runs with passing tests it ended with an empty reply or a made-up tool response instead, so they count as failures. On the other tasks it makes real mistakes. In all 9 utcnow runs it replaces `utcnow()` without importing `timezone`; in the legacy tasks it renames to the wrong v2 function or tries to edit text (`legacy_sdk`) that appears three times in the file. It also **claimed success it hadn't earned** in 4 runs (`finish(success)` or a PR with failing tests). Details are in `errors.md`, `threat_model.md`, `eval/results/cost.md` and `postmortem.md`.
 
 ---
 

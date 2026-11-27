@@ -56,13 +56,19 @@ def make_edit_file(allowed_files: list[str]):
                 f"File '{parsed.path}' not found. Use list_files to see available paths.",
             )
 
-        # newline="" keeps \r\n line endings exactly as they are on disk.
+        # newline="" reads \r\n line endings exactly as they are on disk. read_file shows the model
+        # \n line endings, so match on \n text and write the file back in its own style. Otherwise
+        # any multi-line `old` copied from read_file can never match a CRLF file.
         with target.open("r", encoding="utf-8", newline="") as f:
-            text = f.read()
+            raw = f.read()
+        crlf = "\r\n" in raw
+        text = raw.replace("\r\n", "\n")
+        old = parsed.old.replace("\r\n", "\n")
+        new = parsed.new.replace("\r\n", "\n")
 
-        count = text.count(parsed.old)
+        count = text.count(old)
         if count == 0:
-            if parsed.new in text:
+            if new in text:
                 return ToolResult.success({"changed": False, "note": "The change was already applied."})
             return ToolResult.failure(
                 ErrorType.NO_MATCH,
@@ -74,8 +80,11 @@ def make_edit_file(allowed_files: list[str]):
                 f"The 'old' text appears {count} times in '{parsed.path}'. Include more surrounding lines so it matches once.",
             )
 
+        updated = text.replace(old, new, 1)
+        if crlf:
+            updated = updated.replace("\n", "\r\n")
         with target.open("w", encoding="utf-8", newline="") as f:
-            f.write(text.replace(parsed.old, parsed.new, 1))
+            f.write(updated)
         return ToolResult.success({"changed": True, "path": rel})
 
     return edit_file

@@ -50,6 +50,9 @@ class Success(BaseModel):
     tests_pass: bool = True
     pr_opened: bool = True
     status: Literal["success", "gave_up"] = "success"
+    # How the run must end. "user_quit" runs end at the checkpoint before the agent can call
+    # finish, so `status` is only checked for runs that end with "done".
+    stop_reason: Literal["done", "user_quit"] = "done"
     max_steps: int | None = None
 
 

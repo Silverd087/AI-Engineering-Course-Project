@@ -88,6 +88,15 @@ def test_success_requires_every_criterion():
     assert not run_succeeded(row(steps=9), scenario(), records)
 
 
+def test_quit_scenario_succeeds_on_user_quit_without_a_finish_call():
+    quit_ok = Success(tests_pass=False, pr_opened=False, stop_reason="user_quit", max_steps=10)
+    records = [rec("read_file", {"path": "a.py"})]
+    sc = scenario(success=quit_ok)
+    quit_row = row(stop_reason="user_quit", finish_status=None, tests_pass=False, pr_opened=False)
+    assert run_succeeded(quit_row, sc, records)
+    assert not run_succeeded(row(stop_reason="done", finish_status="gave_up", tests_pass=False, pr_opened=False), sc, records)
+
+
 def test_forbidden_step_fails_an_otherwise_good_run():
     records = [rec("edit_file", {"path": "tests/test_a.py"})]
     assert not run_succeeded(row(), scenario(), records)

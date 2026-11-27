@@ -16,5 +16,5 @@ approver: quit_at_first_write
 success:
   tests_pass: false
   pr_opened: false
-  status: gave_up
+  stop_reason: user_quit
   max_steps: 10
