@@ -285,7 +285,9 @@ Final run of 2026-11-27 on **`qwen2.5-coder:7b`** (self-hosted, Ollama, RTX 4060
 - **Human checkpoint** before every write.
 - **Known gaps:** no canary or injection-pattern detector is implemented. `run_tests` does not block network access from the test process (accepted risk for this project). `read_file`, `list_files` and `search_code` skip files whose names look like secrets (`.env`, keys, credentials), but a secret stored under an unusual name is not caught. `search_code` stops after 5 seconds. See [`threat_model.md`](threat_model.md).
 
-Details: [`threat_model.md`](threat_model.md) · [`errors.md`](errors.md)
+- **EU AI Act (assuming we sell it in the EU):** we would be the provider; not prohibited and not high-risk for the stated intended purpose. Duties: machine-readable labelling of AI-generated code and PRs (Art. 50) and AI literacy (Art. 4); the Cyber Resilience Act and product liability also apply. Of the binding AI Act rules we meet 3, partly meet 1 (Art. 50 labelling) and fail 2 (AI literacy; no published intended purpose). One-page compliance matrix with evidence and fixes: [`eu_ai_act.pdf`](eu_ai_act.pdf).
+
+Details: [`threat_model.md`](threat_model.md) · [`errors.md`](errors.md) · [`eu_ai_act.pdf`](eu_ai_act.pdf)
 
 ---
 

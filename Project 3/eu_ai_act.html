@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>EU AI Act assessment</title>
+<style>
+@page { size: A4; margin: 8mm 9mm; }
+body { font: 8pt/1.27 "Segoe UI", system-ui, sans-serif; color: #1b1f24; margin: 0; }
+h1 { font-size: 14pt; margin: 0 0 1px; }
+h2 { font-size: 9.6pt; margin: 6px 0 2px; color: #1f4e79; border-bottom: 1px solid #d5dbe3; padding-bottom: 1px; }
+p { margin: 2px 0 4px; }
+.meta { color: #5d6672; font-size: 7.9pt; margin-bottom: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 3px 0 4px; font-size: 7.4pt; }
+th, td { border-bottom: 1px solid #e2e5ea; padding: 2px 4px; text-align: left; vertical-align: top; }
+th { background: #f3f5f8; font-weight: 600; }
+td:first-child { white-space: nowrap; font-weight: 600; }
+code { font: 7.3pt Consolas, monospace; background: #f3f5f8; padding: 0 2px; }
+.verdict { background: #e8f1fa; border-left: 3px solid #1f4e79; padding: 4px 8px; margin: 4px 0; }
+.s { display: inline-block; padding: 0 5px; border-radius: 3px; font-weight: 600; font-size: 7.3pt; white-space: nowrap; }
+.ok { background: #dcf1e2; color: #1e6b37; } .part { background: #fbeccb; color: #835a00; } .bad { background: #f8dcd6; color: #a3361f; } .na { background: #eceff3; color: #4a525c; }
+.small { font-size: 7.3pt; color: #5d6672; }
+</style></head><body>
+
+<h1>The Operator: EU AI Act compliance</h1>
+<div class="meta">CS496 AI Engineering · Project 3 · Regulation (EU) 2024/1689 · assessed 2026-11-27 · <b>scenario: we sell the agent to software teams in the EU</b> · not legal advice</div>
+
+<div class="verdict"><b>Verdict.</b> Sold in the EU, The Operator, an agent that migrates code and opens pull requests, is an AI system that <b>we place on the market as its provider</b>; our customers are its deployers. It is <b>not prohibited and not high-risk</b> for the intended purpose below. Of the AI Act rules that bind us, we <b>meet 3, partly meet 1 and fail 2</b>. All three gaps are about paperwork and labelling, not the agent's design, and must be closed before sale. Breaking Art. 50 can cost up to €15M or 3% of worldwide turnover (Art. 99(4); the lower of the two for SMEs). <span class="s ok">Compliant</span> <span class="s part">Partly</span> <span class="s bad">Not met</span> <span class="s na">Not binding</span></div>
+
+<p><b>Intended purpose (proposed).</b> <i>“Assists software developers in migrating source code off deprecated APIs. Every change is proposed as a diff and applied only after a human approves it. Not for use on safety components of critical infrastructure, and not for evaluating, ranking or monitoring people.”</i></p>
+
+<h2>1. AI Act rules that bind us: compliance today</h2>
+<table><tr><th>Rule</th><th>What it requires</th><th>Status</th><th>Evidence from the agent</th><th>Fix before sale</th></tr>
+<tr><td>Art. 5<br>Prohibited practices</td><td>No manipulation, exploitation of vulnerabilities, social scoring, biometrics or emotion recognition</td><td><span class="s ok">Compliant</span></td><td>The agent only reads, tests and edits code in a sandbox; it processes no data about people</td><td>None</td></tr>
+<tr><td>Art. 6, Annex I and III<br>High-risk classification</td><td>High-risk duties apply if the system is in a listed area or is a product safety component</td><td><span class="s ok">Compliant</span><br>(not high-risk)</td><td>Code maintenance is not listed. It would become high-risk for critical-infrastructure safety components (§2) or for judging developers (§4)</td><td>None, as long as the intended purpose excludes those uses (see Art. 25)</td></tr>
+<tr><td>Art. 25(1)(c)<br>Intended purpose</td><td>A deployer who changes the purpose to a high-risk one becomes the provider; our documented purpose sets the boundary</td><td><span class="s bad">Not met</span></td><td>The purpose above is written only in this report; no contract, licence or user documentation states it</td><td>Publish the intended purpose and the excluded uses in the terms and the README</td></tr>
+<tr><td>Art. 50(1)<br>Tell people it is an AI</td><td>People interacting with an AI system must know, unless it is obvious</td><td><span class="s ok">Compliant</span></td><td>The developer starts the agent from the command line and approves each step; nobody else talks to it</td><td>None</td></tr>
+<tr><td>Art. 50(2)<br>Mark AI-generated content</td><td>Text the system generates is marked as AI-generated in a machine-readable way (an exemption covers standard editing assistance)</td><td><span class="s part">Partly</span></td><td>Commits are authored by <code>migration-agent &lt;agent@localhost&gt;</code> on <code>agent/</code> branches. The model writes the PR title and body freely; nothing marks them as AI</td><td>Commit trailer <code>Generated-by: The Operator &lt;model&gt;</code>; fixed PR footer naming the AI and the approving human, added in code, not by the model</td></tr>
+<tr><td>Art. 4<br>AI literacy</td><td>Provider and deployer staff have enough understanding of the system they use</td><td><span class="s bad">Not met</span></td><td>Limits are measured (<code>eval/results/</code>, <code>errors.md</code>) but written for developers of the agent, not for its users</td><td>Reviewer guide: what it cannot do, error rates, “approval means reading the diff”; train our own staff</td></tr>
+<tr><td>Ch. V, Art. 53<br>General-purpose model</td><td>Model duties (documentation, copyright policy) fall on the model's maker</td><td><span class="s na">Not ours</span></td><td>We integrate Qwen or an API model and do not change its weights (<code>Modelfile.qwen</code> sets context and temperature only)</td><td>Keep the maker's model documentation (Art. 53(1)(b)); re-check if we fine-tune</td></tr></table>
+
+<h2>2. High-risk requirements (Art. 9–15): not binding on us, used as a quality bar</h2>
+<table><tr><th>Requirement</th><th>Status</th><th>What the agent has</th><th>Gap</th></tr>
+<tr><td>Art. 9 Risk management</td><td><span class="s part">Partly</span></td><td><code>threat_model.md</code>: assets, untrusted-text entry points, layered defences, known gaps</td><td>No post-market process (incident intake, re-test on each model update)</td></tr>
+<tr><td>Art. 11, 13 Documentation</td><td><span class="s part">Partly</span></td><td>README architecture, tool schemas, stop rule, measured results</td><td>No customer-facing instructions for use</td></tr>
+<tr><td>Art. 12 Record-keeping</td><td><span class="s part">Partly</span></td><td>JSONL trace of every tool call, with the human's approval decision</td><td>Traces hold customer code: no retention, access control or deletion</td></tr>
+<tr><td>Art. 14 Human oversight</td><td><span class="s ok">Strong</span></td><td>Every write waits for <code>y</code>/<code>n</code>/<code>q</code> on the full diff; stop rule; no shell or network; sandbox; <code>agent/</code> branches</td><td><code>finish(success)</code> is not checked against the tests; a reviewer can approve without reading</td></tr>
+<tr><td>Art. 15 Accuracy, robustness, security</td><td><span class="s bad">Weak</span></td><td>30-scenario eval, fault and injection cases, untrusted-output tagging, harness check 30/30</td><td>On qwen2.5-coder:7b: 2/30 tasks, recovery 1/8, 4 unearned “success” claims. Not sellable as measured</td></tr></table>
+
+<h2>3. Other EU law for a product sold in the EU</h2>
+<table><tr><th>Law</th><th>Status</th><th>What applies and what we lack</th></tr>
+<tr><td>Cyber Resilience Act (2024/2847)</td><td><span class="s bad">Not met</span></td><td>A product with digital elements: report actively exploited vulnerabilities from 11 Sep 2026; secure design, vulnerability handling, updates and CE marking from 11 Dec 2027. We have no disclosure or update process. Prompt injection is a vulnerability class to handle.</td></tr>
+<tr><td>Product Liability (2024/2853)</td><td><span class="s part">Exposed</span></td><td>Software is a product; liability without fault for damage from defective changes (products placed on the market from 9 Dec 2026). Human approval and a test-based success gate reduce the risk.</td></tr>
+<tr><td>GDPR</td><td><span class="s part">Partly</span></td><td>Repositories can hold personal data. A self-hosted model keeps it with the customer. An API model or LangSmith tracing sends code to a third party: a data processing agreement and a transfer basis are needed, and tracing must be off by default.</td></tr></table>
+<p class="small"><b>Dates.</b> AI Act prohibitions and Art. 4 have applied since 2 Feb 2025, general-purpose model duties since 2 Aug 2025, Art. 50 since 2 Aug 2026. The “Digital Omnibus” proposal (Nov 2025) would move some high-risk dates; check the version in force. <b>Sources:</b> AI Act Art. 4, 5, 6, 9–15, 25, 50, 53, 99, Annexes I and III; Reg. 2024/2847; Dir. 2024/2853; GDPR. Agent facts: <code>README.md</code>, <code>threat_model.md</code>, <code>errors.md</code>, <code>eval/results/</code>.</p>
+
+</body></html>
