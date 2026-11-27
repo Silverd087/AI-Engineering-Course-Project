@@ -224,6 +224,8 @@ Full details and root causes are in `design.md`. Summary:
 - **Chunking tables alongside prose** dilutes per-chunk semantic focus for dense retrieval (hybrid search absorbs most of this via BM25).
 - **Cross-references / prerequisite chains** are not resolved transitively — one retrieval hop only.
 
+**EU AI Act (assuming we sell it to EU universities):** we would be the provider; it is not prohibited and not high-risk because it only informs students and decides nothing about them (education is a high-risk area, Annex III §3). Of the binding AI Act rules we meet 2 and fail 4: no notice that answers come from an AI (Art. 50(1)), no machine-readable AI marker (Art. 50(2)), no AI-literacy guidance (Art. 4), and no published intended purpose (Art. 25). GDPR and the Cyber Resilience Act also need work. One-page compliance matrix with evidence and fixes: [`eu_ai_act.pdf`](eu_ai_act.pdf).
+
 ---
 
 ## 7. Team and task breakdown
