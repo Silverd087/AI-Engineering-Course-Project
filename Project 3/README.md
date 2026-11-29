@@ -61,6 +61,10 @@ flowchart LR
     tools -. "path-jailed, no network, timeouts" .-> sandbox[("sandbox/<br/>repo copy + local git remote<br/>+ mock PR server")]
 ```
 
+![The Operator: current local deployment](Architecture-Diagram/operator_local_deployment.png)
+
+*Current local deployment: the agent process, the model server, the sandbox and the result files, with the numbered steps of a run (1–7).*
+
 - **State** (`AgentState`): messages, step count, cost so far, recent tool calls, stop reason. Saved by a LangGraph checkpointer (`SqliteSaver`) so a run can pause at `approve` and resume.
 - **Tools** (`agent/tools/`, strict Pydantic schemas) — read: `list_files`, `read_file`, `search_code` · exec: `run_tests` · write: `edit_file`, `open_pull_request` · done: `finish`.
 - **Trace:** every tool call is written to a JSONL trace (input, output, time, tokens, cost). A model call's cost is recorded on its first tool step; the final model call that ends the run has its own record (`kind` = `model`).

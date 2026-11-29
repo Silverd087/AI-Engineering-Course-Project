@@ -94,6 +94,10 @@ make test              # unit tests
 
 ## 3. How it works
 
+![MedTech Librarian: current local deployment](Architecture-Diagram/librarian_local_deployment.png)
+
+*Current local deployment: what runs where, and the numbered steps of a question (1–6) and of indexing (A–C).*
+
 See `design.md` for the full design rationale, ablation results, and known failure cases. Summary:
 
 ### Offline: build the index
