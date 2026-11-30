@@ -43,7 +43,7 @@ The answers are scattered across syllabi in different documents and sometimes in
 
 ## 2. Quick start
 
-Requires Docker (for Qdrant) and [`uv`](https://docs.astral.sh/uv/). `make` targets use POSIX shell syntax — run them from Git Bash/WSL/macOS/Linux, or translate the underlying commands (shown in `Makefile`) if your shell doesn't support `make`.
+Requires Docker (for Qdrant), [`uv`](https://docs.astral.sh/uv/) and `make`. The `make` targets work from PowerShell, Git Bash, WSL, macOS and Linux.
 
 **Configuration:** copy `.env.example` to `.env` and fill in `OPENAI_API_KEY`. Never commit `.env`.
 
@@ -71,6 +71,13 @@ The service starts on `http://localhost:8000`. With no OpenAI credit, run it on 
 
 ```bash
 LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen2.5-coder:7b OPENAI_API_KEY=ollama make run
+```
+
+In PowerShell:
+
+```powershell
+$env:LLM_BASE_URL="http://localhost:11434/v1"; $env:LLM_MODEL="qwen2.5-coder:7b"; $env:OPENAI_API_KEY="ollama"
+make run
 ```
 
 Ask a question in the web UI, or call the API:

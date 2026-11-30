@@ -6,5 +6,7 @@ data/raw/
 data/indexes/
 data/logs/
 evaluation/results/
-# Old architecture diagram, kept locally only
+# Old and ByteByteGo-style architecture diagrams, kept locally only
 Architecture-Diagram/Modern Ingestion and Retrieval Pipeline.png
+Architecture-Diagram/librarian_architecture.png
+Architecture-Diagram/librarian_architecture.svg

@@ -16,3 +16,6 @@ sandbox/prs/
 eval/results/traces/
 eval/results/prs/
 eval/results/summary.json
+# ByteByteGo-style diagrams, kept locally only
+Architecture-Diagram/operator_architecture.png
+Architecture-Diagram/operator_architecture.svg

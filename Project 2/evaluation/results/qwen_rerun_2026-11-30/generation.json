@@ -1,0 +1,2528 @@
+{
+  "summary": {
+    "num_questions": 108,
+    "faithfulness": 0.987,
+    "citation_accuracy": 1.0,
+    "correctness": 0.92,
+    "idk_rate_on_unanswerable": 1.0,
+    "false_idk_rate_on_answerable": 0.064
+  },
+  "rows": [
+    {
+      "question": "What are the prerequisites for COM205?",
+      "answerable": true,
+      "answer": "The prerequisites for COM205 are an English placement test [1].",
+      "said_idk": false,
+      "retrieval_ms": 18.8,
+      "llm_ms": 3640.65,
+      "total_ms": 3659.51,
+      "input_tokens": 1982,
+      "output_tokens": 16,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for COM205 are an English placement test.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that the prerequisite for COM205 is an English placement test, which matches the reference answer."
+    },
+    {
+      "question": "How much of the COM205 grade is the E-portfolio worth?",
+      "answerable": true,
+      "answer": "The E-portfolio is worth 20% of the overall grade [1].",
+      "said_idk": false,
+      "retrieval_ms": 23.55,
+      "llm_ms": 3571.37,
+      "total_ms": 3594.99,
+      "input_tokens": 2023,
+      "output_tokens": 18,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The E-portfolio is worth 20% of the overall grade.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that the E-portfolio is worth 20% of the overall grade, which matches the reference answer."
+    },
+    {
+      "question": "What is the prerequisite for COM307?",
+      "answerable": true,
+      "answer": "The prerequisite for COM307 is Effective Technical Writing [1].",
+      "said_idk": false,
+      "retrieval_ms": 28.55,
+      "llm_ms": 3589.06,
+      "total_ms": 3617.67,
+      "input_tokens": 2124,
+      "output_tokens": 15,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for COM307 is Effective Technical Writing.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisite for COM307 as Effective Technical Writing, matching the reference answer."
+    },
+    {
+      "question": "How long should a student's speech be in COM307?",
+      "answerable": true,
+      "answer": "A student's speech should be between five to seven minutes long in COM307 [4].",
+      "said_idk": false,
+      "retrieval_ms": 25.24,
+      "llm_ms": 3717.72,
+      "total_ms": 3743.01,
+      "input_tokens": 2010,
+      "output_tokens": 21,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "A student's speech should be between five to seven minutes long in COM307.",
+          "cited_chunk": "[4]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that a student's speech should be between five to seven minutes long in COM307, which matches the reference answer."
+    },
+    {
+      "question": "What are the prerequisites for CS101?",
+      "answerable": true,
+      "answer": "None. [1]",
+      "said_idk": false,
+      "retrieval_ms": 11.05,
+      "llm_ms": 3395.99,
+      "total_ms": 3407.12,
+      "input_tokens": 2091,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for CS101 are None.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for CS101."
+    },
+    {
+      "question": "What topics does CS101 cover?",
+      "answerable": true,
+      "answer": "CS101 covers topics such as simple algorithms, statements, expressions, functions, parameter passing, iterations, recursion, and single and multidimensional arrays [3].",
+      "said_idk": false,
+      "retrieval_ms": 23.77,
+      "llm_ms": 4011.63,
+      "total_ms": 4035.48,
+      "input_tokens": 1879,
+      "output_tokens": 34,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS101 covers topics such as simple algorithms, statements, expressions, functions, parameter passing, iterations, recursion, and single and multidimensional arrays.",
+          "cited_chunk": "3",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the topics covered in CS101 without adding extra citation markers."
+    },
+    {
+      "question": "What is the prerequisite for CS303?",
+      "answerable": true,
+      "answer": "The prerequisite for CS303 is CS101 Introduction to programming. [1]",
+      "said_idk": false,
+      "retrieval_ms": 25.4,
+      "llm_ms": 3703.76,
+      "total_ms": 3729.21,
+      "input_tokens": 2136,
+      "output_tokens": 20,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for CS303 is CS101 Introduction to programming.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that CS101 Introduction to Programming is the prerequisite for CS303."
+    },
+    {
+      "question": "What does the CS303 course introduce students to?",
+      "answerable": true,
+      "answer": "The CS303 course introduces students to the Unix programming environment where they will explore various command line utilities, files, processes, memory management, system calls, and concurrency. Examining these topics will enable students to become familiar and comfortable with the lower-level aspects of computing, while providing the foundation for further study in subsequent systems courses such as operating systems. [2]",
+      "said_idk": false,
+      "retrieval_ms": 34.85,
+      "llm_ms": 4848.16,
+      "total_ms": 4883.05,
+      "input_tokens": 2138,
+      "output_tokens": 75,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The CS303 course introduces students to the Unix programming environment.",
+          "cited_chunk": "[2]",
+          "supported": true
+        },
+        {
+          "claim": "Students will explore various command line utilities, files, processes, memory management, system calls, and concurrency.",
+          "cited_chunk": "[2]",
+          "supported": true
+        },
+        {
+          "claim": "Examining these topics will enable students to become familiar and comfortable with the lower-level aspects of computing.",
+          "cited_chunk": "[2]",
+          "supported": true
+        },
+        {
+          "claim": "The course provides the foundation for further study in subsequent systems courses such as operating systems.",
+          "cited_chunk": "[2]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately describes the topics covered in the CS303 course as per the reference answer."
+    },
+    {
+      "question": "What is the prerequisite for CS324?",
+      "answerable": true,
+      "answer": "CS102 - Object Oriented programming [1]",
+      "said_idk": false,
+      "retrieval_ms": 20.6,
+      "llm_ms": 3574.18,
+      "total_ms": 3594.82,
+      "input_tokens": 2061,
+      "output_tokens": 13,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS102 - Object Oriented programming is a prerequisite for CS324.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies CS102 Object Oriented Programming as the prerequisite for CS324, ignoring the citation marker."
+    },
+    {
+      "question": "What languages does CS324 teach students to code in?",
+      "answerable": true,
+      "answer": "CS324 teaches students to code in HTML5, CSS3, JavaScript, and to develop APIs [2].",
+      "said_idk": false,
+      "retrieval_ms": 26.29,
+      "llm_ms": 3843.02,
+      "total_ms": 3869.38,
+      "input_tokens": 2006,
+      "output_tokens": 25,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS324 teaches students to code in HTML5, CSS3, JavaScript, and to develop APIs.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists HTML5, CSS3, and JavaScript as the languages taught in CS324, without contradicting the reference answer."
+    },
+    {
+      "question": "What are the prerequisites for CS331?",
+      "answerable": true,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 27.6,
+      "llm_ms": 3337.74,
+      "total_ms": 3365.39,
+      "input_tokens": 1783,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "Which NoSQL databases does CS331 teach students to use?",
+      "answerable": true,
+      "answer": "CS331 teaches students to use NOSQL databases like Cassandra, MongoDB, and Neo4J [2].",
+      "said_idk": false,
+      "retrieval_ms": 25.93,
+      "llm_ms": 3784.59,
+      "total_ms": 3810.57,
+      "input_tokens": 1848,
+      "output_tokens": 25,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS331 teaches students to use NOSQL databases like Cassandra, MongoDB, and Neo4J.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the NoSQL databases taught in CS331 without adding extra details or citation markers."
+    },
+    {
+      "question": "What is the prerequisite for CS341?",
+      "answerable": true,
+      "answer": "CS102 Object-Oriented Programming [1]",
+      "said_idk": false,
+      "retrieval_ms": 27.05,
+      "llm_ms": 3520.12,
+      "total_ms": 3547.22,
+      "input_tokens": 1863,
+      "output_tokens": 13,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for CS341 is CS102 Object-Oriented Programming.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer matches the reference answer without extra detail or citation markers."
+    },
+    {
+      "question": "What is CS341's policy on using generative AI tools?",
+      "answerable": true,
+      "answer": "Students MUST not use gen AI tools during in-class examinations, or assignments unless explicitly permitted and instructed. Students must give credit to gen AI tools whenever used, even if only to generate ideas, by following the suitable citation style guide required by the instructor (MLA/APA/Chicago citation style). The use of generative AI tools outside of the presented parameters will be considered plagiarism and as violation of SMU Academic Integrity and will be treated as such. Gen AI can provide helpful information but is not always reliable or accurate. If explicitly allowed to use Gen AI, students are fully responsible for the accuracy of the generated/submitted information. [1]",
+      "said_idk": false,
+      "retrieval_ms": 22.0,
+      "llm_ms": 5923.33,
+      "total_ms": 5945.38,
+      "input_tokens": 2148,
+      "output_tokens": 130,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "Students MUST not use gen AI tools during in-class examinations, or assignments unless explicitly permitted and instructed.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "Students must give credit to gen AI tools whenever used, even if only to generate ideas, by following the suitable citation style guide required by the instructor (MLA/APA/Chicago citation style).",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "The use of generative AI tools outside of the presented parameters will be considered plagiarism and as violation of SMU Academic Integrity and will be treated as such.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "Gen AI can provide helpful information but is not always reliable or accurate.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "If explicitly allowed to use Gen AI, students are fully responsible for the accuracy of the generated/submitted information.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately reflects the reference answer's policy on using generative AI tools in CS341."
+    },
+    {
+      "question": "What are the prerequisites for CS411?",
+      "answerable": true,
+      "answer": "None. [2]",
+      "said_idk": false,
+      "retrieval_ms": 13.65,
+      "llm_ms": 3387.4,
+      "total_ms": 3401.12,
+      "input_tokens": 2006,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for CS411 are None.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for CS411."
+    },
+    {
+      "question": "What application layer protocols does CS411 cover?",
+      "answerable": true,
+      "answer": "The course covers application layer protocols such as HTTP, DNS, and Email [2].",
+      "said_idk": false,
+      "retrieval_ms": 28.42,
+      "llm_ms": 3711.44,
+      "total_ms": 3739.91,
+      "input_tokens": 2006,
+      "output_tokens": 18,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The course covers application layer protocols such as HTTP, DNS, and Email.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists HTTP, DNS, and Email as application layer protocols covered in the course, without adding unnecessary citation markers."
+    },
+    {
+      "question": "What is the prerequisite for CS412?",
+      "answerable": true,
+      "answer": "CS411 Computer Networks [5]",
+      "said_idk": false,
+      "retrieval_ms": 23.97,
+      "llm_ms": 3464.96,
+      "total_ms": 3488.98,
+      "input_tokens": 2038,
+      "output_tokens": 10,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for CS412 is CS411 Computer Networks.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies CS411 Computer Networks as the prerequisite for CS412, ignoring the citation marker."
+    },
+    {
+      "question": "What does CS412 cover related to cryptography?",
+      "answerable": true,
+      "answer": "CS412 covers an introduction to cryptography including the basics of cryptographic algorithms and encryption forms. Topics including communication, network security, and monitoring will be discussed [2].",
+      "said_idk": false,
+      "retrieval_ms": 19.71,
+      "llm_ms": 4092.96,
+      "total_ms": 4112.72,
+      "input_tokens": 2130,
+      "output_tokens": 35,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS412 covers an introduction to cryptography including the basics of cryptographic algorithms and encryption forms.",
+          "cited_chunk": "2",
+          "supported": true
+        },
+        {
+          "claim": "Topics including communication, network security, and monitoring will be discussed.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately covers the basics of cryptography and includes additional relevant topics without contradicting the reference answer."
+    },
+    {
+      "question": "What are the prerequisites for CS420?",
+      "answerable": true,
+      "answer": "The prerequisites for CS420 are CS341 Algorithms and Data Structure, and CS101 Introduction to Programming [1].",
+      "said_idk": false,
+      "retrieval_ms": 20.58,
+      "llm_ms": 3853.84,
+      "total_ms": 3874.47,
+      "input_tokens": 1934,
+      "output_tokens": 29,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for CS420 are CS341 Algorithms and Data Structure, and CS101 Introduction to Programming.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisites for CS420 without adding unnecessary citation markers."
+    },
+    {
+      "question": "What parsing techniques are covered in CS420?",
+      "answerable": true,
+      "answer": "The course covers the following parsing techniques:\n- Top-Down Parsing\n- Bottom-Up Parsing\n- LR and SLR Parsing\n- LALR Parsing [2]",
+      "said_idk": false,
+      "retrieval_ms": 11.4,
+      "llm_ms": 3938.08,
+      "total_ms": 3949.55,
+      "input_tokens": 1862,
+      "output_tokens": 35,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The course covers Top-Down Parsing.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "The course covers Bottom-Up Parsing.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "The course covers LR and SLR Parsing.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "The course covers LALR Parsing.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the parsing techniques covered in CS420 without including unnecessary citation markers."
+    },
+    {
+      "question": "What is the prerequisite for CS421?",
+      "answerable": true,
+      "answer": "CS321 Introduction to Software Engineering. [1]",
+      "said_idk": false,
+      "retrieval_ms": 25.61,
+      "llm_ms": 3552.55,
+      "total_ms": 3578.28,
+      "input_tokens": 1988,
+      "output_tokens": 13,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS321 Introduction to Software Engineering is the prerequisite for CS421.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer matches the reference answer exactly."
+    },
+    {
+      "question": "What does the second part of CS421 focus on?",
+      "answerable": true,
+      "answer": "The second part of CS421 focuses on usability aspects, which includes integrating requirements gathered in the first part with more design-oriented requirements, presenting elements of visual design and information design, and evaluating the usability of a software product through methods like user studies. [1]",
+      "said_idk": false,
+      "retrieval_ms": 25.12,
+      "llm_ms": 4350.89,
+      "total_ms": 4376.06,
+      "input_tokens": 2088,
+      "output_tokens": 55,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The second part of CS421 focuses on usability aspects.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "The course focuses on integrating requirements gathered in the first part with more design-oriented requirements.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "The course presents elements of visual design and information design.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "The course evaluates the usability of a software product through methods like user studies.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately captures the key points of the reference answer, focusing on usability aspects and integrating requirements with design-oriented elements."
+    },
+    {
+      "question": "What is the prerequisite for CS422?",
+      "answerable": true,
+      "answer": "CS321 Introduction to Software Engineering. [1]",
+      "said_idk": false,
+      "retrieval_ms": 21.18,
+      "llm_ms": 3557.98,
+      "total_ms": 3579.21,
+      "input_tokens": 2049,
+      "output_tokens": 13,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS321 Introduction to Software Engineering is a prerequisite for CS422.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer matches the reference answer exactly."
+    },
+    {
+      "question": "What UML diagram types are used in CS422?",
+      "answerable": true,
+      "answer": "The UML diagram types used in CS422 include use case diagrams, class diagrams, sequence diagrams, and state diagrams [1].",
+      "said_idk": false,
+      "retrieval_ms": 21.97,
+      "llm_ms": 3871.04,
+      "total_ms": 3893.06,
+      "input_tokens": 2108,
+      "output_tokens": 29,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The UML diagram types used in CS422 include use case diagrams, class diagrams, sequence diagrams, and state diagrams.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the UML diagram types used in CS422 without adding unnecessary citation markers."
+    },
+    {
+      "question": "What is the prerequisite for CS429?",
+      "answerable": true,
+      "answer": "The prerequisite for CS429 is CS 321 Introduction to Software Engineering [1].",
+      "said_idk": false,
+      "retrieval_ms": 19.75,
+      "llm_ms": 3723.41,
+      "total_ms": 3743.21,
+      "input_tokens": 1900,
+      "output_tokens": 21,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for CS429 is CS 321 Introduction to Software Engineering.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisite for CS429 as CS321 Introduction to Software Engineering, ignoring the citation marker."
+    },
+    {
+      "question": "How many credits is CS429?",
+      "answerable": true,
+      "answer": "The course CS429 has 3 credits. [2]",
+      "said_idk": false,
+      "retrieval_ms": 25.54,
+      "llm_ms": 3559.1,
+      "total_ms": 3584.74,
+      "input_tokens": 2052,
+      "output_tokens": 15,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS429 has 3 credits.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that CS429 has 3 credits, which matches the reference answer."
+    },
+    {
+      "question": "What is the grade breakdown for CS429?",
+      "answerable": true,
+      "answer": "The grade breakdown for CS429 is as follows:\n- 20% Quizzes\n- 15% Homework\n- 25% Mid-Term\n- 40% Final\n\nThis information is provided in chunk [1].",
+      "said_idk": false,
+      "retrieval_ms": 24.97,
+      "llm_ms": 4460.64,
+      "total_ms": 4485.71,
+      "input_tokens": 2068,
+      "output_tokens": 53,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The grade breakdown for CS429 is as follows:",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "20% Quizzes",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "15% Homework",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "25% Mid-Term",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "40% Final",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately matches the reference answer."
+    },
+    {
+      "question": "Who is the lecturer for CS429 in Fall 2024?",
+      "answerable": true,
+      "answer": "Asma Amdouni [1]",
+      "said_idk": false,
+      "retrieval_ms": 26.12,
+      "llm_ms": 3089.56,
+      "total_ms": 3115.74,
+      "input_tokens": 1931,
+      "output_tokens": 10,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "Asma Amdouni is the lecturer for CS429 in Fall 2024.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer matches the reference answer exactly, ignoring the citation marker."
+    },
+    {
+      "question": "What is the prerequisite for CS434 in Fall 2026?",
+      "answerable": true,
+      "answer": "The prerequisite for CS434 in Fall 2026 is CS280 Introduction to Artificial Intelligence [1].",
+      "said_idk": false,
+      "retrieval_ms": 27.51,
+      "llm_ms": 3397.3,
+      "total_ms": 3424.92,
+      "input_tokens": 1945,
+      "output_tokens": 27,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for CS434 in Fall 2026 is CS280 Introduction to Artificial Intelligence.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies CS280 Introduction to Artificial Intelligence as the prerequisite for CS434 in Fall 2026, ignoring the citation marker."
+    },
+    {
+      "question": "How many credits is CS434?",
+      "answerable": true,
+      "answer": "CS434 is a 4-credit course [1].",
+      "said_idk": false,
+      "retrieval_ms": 17.56,
+      "llm_ms": 3697.86,
+      "total_ms": 3715.49,
+      "input_tokens": 2053,
+      "output_tokens": 15,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS434 is a 4-credit course.",
+          "cited_chunk": "3",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that CS434 is a 4-credit course, which matches the information provided in the reference answer."
+    },
+    {
+      "question": "What is the grade breakdown for CS434 in Fall 2026?",
+      "answerable": true,
+      "answer": "The grade breakdown for CS434 in Fall 2026 is as follows:\n\n- Quizzes: 10%\n- Assignments: 20%\n- Mid-Term Exam: 30%\n- Final Exam: 40%\n\nThis breakdown is based on chunk [4].",
+      "said_idk": false,
+      "retrieval_ms": 22.2,
+      "llm_ms": 4556.69,
+      "total_ms": 4578.95,
+      "input_tokens": 1885,
+      "output_tokens": 63,
+      "faithfulness": 0.8,
+      "citation_accuracy": 1.0,
+      "correct": false,
+      "claims": [
+        {
+          "claim": "The grade breakdown for CS434 in Fall 2026 is as follows:",
+          "cited_chunk": null,
+          "supported": false
+        },
+        {
+          "claim": "Quizzes: 10%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Assignments: 20%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Mid-Term Exam: 30%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Final Exam: 40%",
+          "cited_chunk": "[4]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer does not match the reference answer."
+    },
+    {
+      "question": "Which programmes require CS434?",
+      "answerable": true,
+      "answer": "CSE, SWE, REE | Required [1]",
+      "said_idk": false,
+      "retrieval_ms": 28.85,
+      "llm_ms": 3321.08,
+      "total_ms": 3350.0,
+      "input_tokens": 2052,
+      "output_tokens": 14,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS434 requires CSE, SWE, and REE students.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the programmes that require CS434 without adding extra detail or citation markers."
+    },
+    {
+      "question": "What is the prerequisite for the CS434 syllabus confirmed in 2018 (data mining version)?",
+      "answerable": true,
+      "answer": "The prerequisite for the CS434 syllabus confirmed in 2018 (data mining version) is MATH244 Probability and Statistics [1].",
+      "said_idk": false,
+      "retrieval_ms": 14.35,
+      "llm_ms": 3914.65,
+      "total_ms": 3929.05,
+      "input_tokens": 1927,
+      "output_tokens": 35,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for the CS434 syllabus confirmed in 2018 (data mining version) is MATH244 Probability and Statistics.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies MATH244 Probability and Statistics as the prerequisite for the CS434 syllabus confirmed in 2018 (data mining version), ignoring the citation marker."
+    },
+    {
+      "question": "What are the prerequisites for CS441?",
+      "answerable": true,
+      "answer": "The prerequisites for CS441 are:\n- CS341 Data Structures and Algorithms\n- MATH348 Graph Theory\n- MATH244 Probability and Statistics [1]",
+      "said_idk": false,
+      "retrieval_ms": 12.0,
+      "llm_ms": 4173.37,
+      "total_ms": 4185.42,
+      "input_tokens": 2029,
+      "output_tokens": 41,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for CS441 are CS341 Data Structures and Algorithms, MATH348 Graph Theory, and MATH244 Probability and Statistics.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the prerequisites for CS441 without adding any extra detail or citation markers."
+    },
+    {
+      "question": "What mathematical model does CS441 use to reason about computation limits?",
+      "answerable": true,
+      "answer": "The course CS441 uses the Turing Machine as a mathematical model to reason about computation limits [1].",
+      "said_idk": false,
+      "retrieval_ms": 21.75,
+      "llm_ms": 3688.26,
+      "total_ms": 3710.08,
+      "input_tokens": 2070,
+      "output_tokens": 23,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS441 uses the Turing Machine as a mathematical model to reason about computation limits.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the Turing Machine as the mathematical model used by CS441 to reason about computation limits."
+    },
+    {
+      "question": "What are the main topics covered in CS453?",
+      "answerable": true,
+      "answer": "The main topics covered in CS453 include:\n\n1. Cloud Computing basics\n2. Virtualization\n3. Compute in the cloud\n4. Storage in the cloud\n5. Cloud networking\n6. Security in the cloud\n7. PaaS solutions\n8. Pervasive computing basics\n9. Sensor Networks and Data Aggregation\n\nThese topics are covered in the course content and are reflected in the weekly schedule provided in the syllabus.",
+      "said_idk": false,
+      "retrieval_ms": 29.1,
+      "llm_ms": 5177.32,
+      "total_ms": 5206.49,
+      "input_tokens": 1809,
+      "output_tokens": 93,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": false,
+      "claims": [
+        {
+          "claim": "The main topics covered in CS453 include cloud computing basics, virtualization, compute in the cloud, storage in the cloud, cloud networking, security in the cloud, PaaS solutions, pervasive computing basics, and sensor networks and data aggregation.",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "These topics are covered in the course content and are reflected in the weekly schedule provided in the syllabus.",
+          "cited_chunk": "4",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer includes topics not mentioned in the reference answer, such as 'Compute in the cloud', 'Storage in the cloud', 'Cloud networking', and 'Sensor Networks and Data Aggregation'."
+    },
+    {
+      "question": "Who is CS453's course evaluation literature author?",
+      "answerable": true,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 10.68,
+      "llm_ms": 3648.35,
+      "total_ms": 3659.09,
+      "input_tokens": 2168,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What are the prerequisites for CS485?",
+      "answerable": true,
+      "answer": "The prerequisites for CS485 are MATH244 Probability and Statistics and CS341 Data Structure and Algorithms. [4]",
+      "said_idk": false,
+      "retrieval_ms": 11.05,
+      "llm_ms": 3849.53,
+      "total_ms": 3860.64,
+      "input_tokens": 2017,
+      "output_tokens": 30,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for CS485 are MATH244 Probability and Statistics and CS341 Data Structure and Algorithms.",
+          "cited_chunk": "4",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisites for CS485 without adding or omitting any information."
+    },
+    {
+      "question": "What AI search algorithm types does CS485 describe?",
+      "answerable": true,
+      "answer": "CS485 describes various AI search algorithm types, including uninformed, informed, heuristic, constraint satisfaction, and genetic algorithms [1].",
+      "said_idk": false,
+      "retrieval_ms": 23.1,
+      "llm_ms": 3890.56,
+      "total_ms": 3913.71,
+      "input_tokens": 1898,
+      "output_tokens": 29,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS485 describes various AI search algorithm types, including uninformed, informed, heuristic, constraint satisfaction, and genetic algorithms.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the AI search algorithm types described in CS485, matching the reference answer."
+    },
+    {
+      "question": "What is the prerequisite for CS495?",
+      "answerable": true,
+      "answer": "The prerequisite for CS495 is CS485 Artificial Intelligence [2].",
+      "said_idk": false,
+      "retrieval_ms": 10.44,
+      "llm_ms": 3588.53,
+      "total_ms": 3599.03,
+      "input_tokens": 1959,
+      "output_tokens": 18,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for CS495 is CS485 Artificial Intelligence.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that the prerequisite for CS495 is CS485 Artificial Intelligence, which matches the reference answer."
+    },
+    {
+      "question": "What network architectures does CS495 cover?",
+      "answerable": true,
+      "answer": "CS495 covers the following network architectures:\n- Feedforward networks\n- Convolutional networks\n- Recurrent and recursive networks\n- Processing sequences and images\n- Transformers' models [1]",
+      "said_idk": false,
+      "retrieval_ms": 12.04,
+      "llm_ms": 4011.77,
+      "total_ms": 4023.86,
+      "input_tokens": 1804,
+      "output_tokens": 42,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "CS495 covers the following network architectures: Feedforward networks, Convolutional networks, Recurrent and recursive networks, Processing sequences and images, Transformers' models",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the network architectures covered in CS495, matching the reference answer."
+    },
+    {
+      "question": "What techniques does ECE143 teach for simplifying Boolean expressions?",
+      "answerable": true,
+      "answer": "ECE143 teaches students to use basic Boolean postulates and K-map (Karnaugh maps) approaches to simplify Boolean equations [1].",
+      "said_idk": false,
+      "retrieval_ms": 11.67,
+      "llm_ms": 3998.73,
+      "total_ms": 4010.48,
+      "input_tokens": 2107,
+      "output_tokens": 31,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "ECE143 teaches students to use basic Boolean postulates and K-map (Karnaugh maps) approaches to simplify Boolean equations.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the techniques taught in ECE143 for simplifying Boolean expressions, which are basic Boolean postulates and K-map (Karnaugh maps)."
+    },
+    {
+      "question": "What are the prerequisites for ECE355?",
+      "answerable": true,
+      "answer": "The prerequisites for ECE355 are CS261 Computer Organization and Design and CS102 Object Oriented Programming [2].",
+      "said_idk": false,
+      "retrieval_ms": 19.68,
+      "llm_ms": 3857.83,
+      "total_ms": 3877.57,
+      "input_tokens": 2007,
+      "output_tokens": 30,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for ECE355 are CS261 Computer Organization and Design and CS102 Object Oriented Programming.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the prerequisites for ECE355 without adding unnecessary citation markers."
+    },
+    {
+      "question": "What microcontroller architecture does ECE355 highlight?",
+      "answerable": true,
+      "answer": "The course highlights the internal architecture and functionalities of popular microcontroller architectures such as ARM Cortex, incorporating aspects of security and compliance with industry standards [1].",
+      "said_idk": false,
+      "retrieval_ms": 10.76,
+      "llm_ms": 3840.7,
+      "total_ms": 3851.53,
+      "input_tokens": 1996,
+      "output_tokens": 31,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The course highlights the internal architecture and functionalities of popular microcontroller architectures such as ARM Cortex, incorporating aspects of security and compliance with industry standards.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies ARM Cortex as the microcontroller architecture highlighted in the course, without adding extra details or contradicting the reference."
+    },
+    {
+      "question": "What are the prerequisites for ECE360?",
+      "answerable": true,
+      "answer": "The prerequisites for ECE360 are PHYS151 Classical Mechanics and ECE251 Electrical Circuits [1].",
+      "said_idk": false,
+      "retrieval_ms": 12.61,
+      "llm_ms": 3809.63,
+      "total_ms": 3822.31,
+      "input_tokens": 1839,
+      "output_tokens": 28,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for ECE360 are PHYS151 Classical Mechanics and ECE251 Electrical Circuits.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the prerequisites for ECE360 without adding unnecessary citation markers."
+    },
+    {
+      "question": "What is ECE360's Gen AI policy?",
+      "answerable": true,
+      "answer": "ECE360's Gen AI policy states that students must not use generative AI tools during in-class examinations or assignments unless explicitly permitted and instructed. Students must give credit to generative AI tools whenever used, even if only to generate ideas, by following the suitable citation style guide required by the instructor [1].",
+      "said_idk": false,
+      "retrieval_ms": 22.21,
+      "llm_ms": 4651.22,
+      "total_ms": 4673.5,
+      "input_tokens": 2089,
+      "output_tokens": 65,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": false,
+      "claims": [
+        {
+          "claim": "ECE360's Gen AI policy states that students must not use generative AI tools during in-class examinations or assignments unless explicitly permitted and instructed.",
+          "cited_chunk": "5",
+          "supported": true
+        },
+        {
+          "claim": "Students must give credit to generative AI tools whenever used, even if only to generate ideas, by following the suitable citation style guide required by the instructor.",
+          "cited_chunk": "5",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer does not accurately reflect the reference answer. The reference answer states that the use of generative AI tools is considered plagiarism and a violation of academic integrity, while the generated answer suggests that students can use generative AI tools with certain restrictions and must give credit."
+    },
+    {
+      "question": "What is the prerequisite for ECE371?",
+      "answerable": true,
+      "answer": "The prerequisite for ECE371 is ECE251 Electrical circuits. [1]",
+      "said_idk": false,
+      "retrieval_ms": 22.98,
+      "llm_ms": 3665.93,
+      "total_ms": 3688.97,
+      "input_tokens": 2047,
+      "output_tokens": 21,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for ECE371 is ECE251 Electrical circuits.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that ECE251 Electrical circuits is the prerequisite for ECE371."
+    },
+    {
+      "question": "What mathematical transforms does ECE371 use for signal analysis?",
+      "answerable": true,
+      "answer": "ECE371 uses Fourier, Laplace, and Z transforms for signal analysis [1].",
+      "said_idk": false,
+      "retrieval_ms": 24.86,
+      "llm_ms": 3551.42,
+      "total_ms": 3576.35,
+      "input_tokens": 2089,
+      "output_tokens": 21,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "ECE371 uses Fourier, Laplace, and Z transforms for signal analysis.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the mathematical transforms used in ECE371 for signal analysis, matching the reference answer."
+    },
+    {
+      "question": "What are the prerequisites for ECE443?",
+      "answerable": true,
+      "answer": "The prerequisites for ECE443 are ECE143 Digital Systems and CS101 Introduction to Programming [1].",
+      "said_idk": false,
+      "retrieval_ms": 23.47,
+      "llm_ms": 3863.76,
+      "total_ms": 3887.29,
+      "input_tokens": 1881,
+      "output_tokens": 28,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for ECE443 are ECE143 Digital Systems and CS101 Introduction to Programming.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisites for ECE443 without adding unnecessary citation markers."
+    },
+    {
+      "question": "What are the prerequisites for ECO171?",
+      "answerable": true,
+      "answer": "None. [1]",
+      "said_idk": false,
+      "retrieval_ms": 15.86,
+      "llm_ms": 3397.16,
+      "total_ms": 3413.08,
+      "input_tokens": 1851,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for ECO171 are None.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for ECO171."
+    },
+    {
+      "question": "What three economic agents does ECO171 study?",
+      "answerable": true,
+      "answer": "The three economic agents studied in ECO171 are consumers, firms, and the government. [1]",
+      "said_idk": false,
+      "retrieval_ms": 26.07,
+      "llm_ms": 3777.78,
+      "total_ms": 3803.91,
+      "input_tokens": 2094,
+      "output_tokens": 24,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "ECO171 studies consumers, firms, and the government.",
+          "cited_chunk": "[1]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the three economic agents studied in ECO171: consumers, firms, and the government."
+    },
+    {
+      "question": "What are the prerequisites for GOV101?",
+      "answerable": true,
+      "answer": "None. [1]",
+      "said_idk": false,
+      "retrieval_ms": 22.8,
+      "llm_ms": 3465.49,
+      "total_ms": 3488.38,
+      "input_tokens": 2108,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "None.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for GOV101."
+    },
+    {
+      "question": "What are the three main parts of GOV101?",
+      "answerable": true,
+      "answer": "The three main parts of GOV101 are:\n\n1. Democratic theory: origins of democracy, the social contract, constitutional democracy, representation, liberal democracy\n2. Democratic governance in practice, decentralization and local governance, the institutions of global governance, the challenges of ensuring “good governance”\n3. Citizenship: conceptualizing citizenship, contemporary issues relating to citizenship, and the interplay between civic engagement and good governance [1]",
+      "said_idk": false,
+      "retrieval_ms": 23.39,
+      "llm_ms": 5153.08,
+      "total_ms": 5176.55,
+      "input_tokens": 2115,
+      "output_tokens": 88,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The three main parts of GOV101 are: Democratic theory, Democratic governance in practice, and Citizenship.",
+          "cited_chunk": "3",
+          "supported": true
+        },
+        {
+          "claim": "Democratic theory covers origins of democracy, the social contract, constitutional democracy, representation, and liberal democracy.",
+          "cited_chunk": "3",
+          "supported": true
+        },
+        {
+          "claim": "Democratic governance in practice includes decentralization and local governance, institutions of global governance, and challenges of ensuring 'good governance'.",
+          "cited_chunk": "3",
+          "supported": true
+        },
+        {
+          "claim": "Citizenship involves conceptualizing citizenship, contemporary issues relating to citizenship, and the interplay between civic engagement and good governance.",
+          "cited_chunk": "3",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the three main parts of GOV101 as Democratic theory, Democratic governance in practice, and Citizenship, which matches the reference answer."
+    },
+    {
+      "question": "What is the prerequisite for ISS497?",
+      "answerable": true,
+      "answer": "The prerequisite for ISS497 is COM307 Effective Technical Communication. [1]",
+      "said_idk": false,
+      "retrieval_ms": 24.88,
+      "llm_ms": 3782.66,
+      "total_ms": 3807.6,
+      "input_tokens": 2180,
+      "output_tokens": 20,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for ISS497 is COM307 Effective Technical Communication.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that COM307 Effective Technical Communication is the prerequisite for ISS497."
+    },
+    {
+      "question": "What structure does ISS497 teach for organizing scientific publications?",
+      "answerable": true,
+      "answer": "ISS497 teaches the IMRaD structure for organizing scientific publications [1].",
+      "said_idk": false,
+      "retrieval_ms": 12.04,
+      "llm_ms": 3946.79,
+      "total_ms": 3958.89,
+      "input_tokens": 2183,
+      "output_tokens": 18,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "ISS497 teaches the IMRaD structure for organizing scientific publications.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the IMRaD structure as the one taught by ISS497 for organizing scientific publications."
+    },
+    {
+      "question": "What are the prerequisites for ME310?",
+      "answerable": true,
+      "answer": "The prerequisites for ME310 are PHYS151 Classical Mechanics and CHEM161 Chemistry I. [2]",
+      "said_idk": false,
+      "retrieval_ms": 11.92,
+      "llm_ms": 3763.01,
+      "total_ms": 3775.04,
+      "input_tokens": 1907,
+      "output_tokens": 27,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for ME310 are PHYS151 Classical Mechanics and CHEM161 Chemistry I.",
+          "cited_chunk": "[2]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisites for ME310 without adding unnecessary citation markers."
+    },
+    {
+      "question": "Which programme requires ME310?",
+      "answerable": true,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 11.55,
+      "llm_ms": 3538.32,
+      "total_ms": 3549.95,
+      "input_tokens": 1905,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What are the prerequisites for ME320?",
+      "answerable": true,
+      "answer": "The prerequisites for ME320 are MATH341 Differential Equations and MATH342 Multivariable Calculus. [2]",
+      "said_idk": false,
+      "retrieval_ms": 28.16,
+      "llm_ms": 3958.4,
+      "total_ms": 3986.6,
+      "input_tokens": 1962,
+      "output_tokens": 32,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for ME320 are MATH341 Differential Equations and MATH342 Multivariable Calculus.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisites for ME320 without adding or omitting any information."
+    },
+    {
+      "question": "What engineering applications does ME320 discuss for fluid mechanics?",
+      "answerable": true,
+      "answer": "The course discusses several engineering applications for fluid mechanics, including dams, manometers, and particularly pipe flows [2].",
+      "said_idk": false,
+      "retrieval_ms": 15.44,
+      "llm_ms": 3835.59,
+      "total_ms": 3851.11,
+      "input_tokens": 1965,
+      "output_tokens": 24,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The course discusses several engineering applications for fluid mechanics.",
+          "cited_chunk": "[2]",
+          "supported": true
+        },
+        {
+          "claim": "The applications include dams, manometers, and particularly pipe flows.",
+          "cited_chunk": "[2]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the engineering applications discussed in ME320 for fluid mechanics, namely dams, manometers, and pipe flows."
+    },
+    {
+      "question": "What are the prerequisites for RE310?",
+      "answerable": true,
+      "answer": "The prerequisites for RE310 are CHEM161 chemistry and CHEM 262 [4].",
+      "said_idk": false,
+      "retrieval_ms": 26.01,
+      "llm_ms": 3685.86,
+      "total_ms": 3712.31,
+      "input_tokens": 1923,
+      "output_tokens": 25,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for RE310 are CHEM161 chemistry and CHEM 262 [4].",
+          "cited_chunk": "3",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisites for RE310 as CHEM161 Chemistry and CHEM262, ignoring the citation marker."
+    },
+    {
+      "question": "What generations of biofuels does RE310 cover?",
+      "answerable": true,
+      "answer": "RE310 covers the first, second, and third generations of biofuels [1].",
+      "said_idk": false,
+      "retrieval_ms": 25.32,
+      "llm_ms": 3795.36,
+      "total_ms": 3820.72,
+      "input_tokens": 1926,
+      "output_tokens": 21,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "RE310 covers the first, second, and third generations of biofuels.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the generations of biofuels covered by RE310, matching the reference answer."
+    },
+    {
+      "question": "What is the prerequisite for RE450?",
+      "answerable": true,
+      "answer": "The prerequisite for RE450 is ECE360 Electrical power systems [2].",
+      "said_idk": false,
+      "retrieval_ms": 16.41,
+      "llm_ms": 3689.38,
+      "total_ms": 3705.86,
+      "input_tokens": 2009,
+      "output_tokens": 20,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for RE450 is ECE360 Electrical power systems.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisite for RE450 as ECE360 Electrical power systems, matching the reference answer."
+    },
+    {
+      "question": "What two solar energy technologies does RE450 cover?",
+      "answerable": true,
+      "answer": "RE450 covers photovoltaics cells and solar thermal systems. [1]",
+      "said_idk": false,
+      "retrieval_ms": 11.86,
+      "llm_ms": 3629.69,
+      "total_ms": 3641.6,
+      "input_tokens": 2011,
+      "output_tokens": 18,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "RE450 covers photovoltaics cells and solar thermal systems.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the two solar energy technologies covered by RE450, which are photovoltaic cells and solar thermal systems."
+    },
+    {
+      "question": "What are the prerequisites for RE461?",
+      "answerable": true,
+      "answer": "None. [2]",
+      "said_idk": false,
+      "retrieval_ms": 18.86,
+      "llm_ms": 3437.14,
+      "total_ms": 3456.05,
+      "input_tokens": 2074,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for RE461 are none.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for RE461."
+    },
+    {
+      "question": "Which programme requires RE461?",
+      "answerable": true,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 23.0,
+      "llm_ms": 3073.39,
+      "total_ms": 3096.44,
+      "input_tokens": 1988,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What are the prerequisites for CHEM161?",
+      "answerable": true,
+      "answer": "None [1]",
+      "said_idk": false,
+      "retrieval_ms": 27.31,
+      "llm_ms": 3494.68,
+      "total_ms": 3522.04,
+      "input_tokens": 2062,
+      "output_tokens": 5,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for CHEM161 are None.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for CHEM161."
+    },
+    {
+      "question": "What phenomena related to light does CHEM161 cover?",
+      "answerable": true,
+      "answer": "CHEM161 covers phenomena related to light, including light and matter interactions and spectroscopy [2].",
+      "said_idk": false,
+      "retrieval_ms": 20.24,
+      "llm_ms": 3680.46,
+      "total_ms": 3700.76,
+      "input_tokens": 2045,
+      "output_tokens": 23,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": false,
+      "claims": [
+        {
+          "claim": "CHEM161 covers phenomena related to light, including light and matter interactions and spectroscopy.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer does not accurately reflect the reference answer. The reference answer mentions electron configuration, wave-particle duality, and the photoelectric effect, while the generated answer talks about light and matter interactions and spectroscopy."
+    },
+    {
+      "question": "What is the prerequisite for ENG 101?",
+      "answerable": true,
+      "answer": "The prerequisite for ENG 101 is an English placement test [5].",
+      "said_idk": false,
+      "retrieval_ms": 24.39,
+      "llm_ms": 3653.74,
+      "total_ms": 3678.18,
+      "input_tokens": 2101,
+      "output_tokens": 17,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for ENG 101 is an English placement test.",
+          "cited_chunk": "5",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that the prerequisite for ENG 101 is an English placement test, which matches the reference answer."
+    },
+    {
+      "question": "What is ENG101's Gen AI policy?",
+      "answerable": true,
+      "answer": "In ENG101, students must not use generative AI tools during in-class examinations or assignments unless explicitly permitted and instructed. Students must give credit to generative AI tools whenever used, even if only to generate ideas, by following the suitable citation style guide required by the instructor (MLA/APA/Chicago citation style). The use of generative AI tools outside of the presented parameters will be considered as plagiarism and as a violation of SMU Academic Integrity and will be treated as such.",
+      "said_idk": false,
+      "retrieval_ms": 23.2,
+      "llm_ms": 5344.98,
+      "total_ms": 5368.25,
+      "input_tokens": 2121,
+      "output_tokens": 100,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": false,
+      "claims": [
+        {
+          "claim": "Students must not use generative AI tools during in-class examinations or assignments unless explicitly permitted and instructed.",
+          "cited_chunk": "2",
+          "supported": true
+        },
+        {
+          "claim": "Students must give credit to generative AI tools whenever used, even if only to generate ideas, by following the suitable citation style guide required by the instructor (MLA/APA/Chicago citation style).",
+          "cited_chunk": "2",
+          "supported": true
+        },
+        {
+          "claim": "The use of generative AI tools outside of the presented parameters will be considered as plagiarism and as a violation of SMU Academic Integrity and will be treated as such.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer provides more specific details about the use of generative AI in in-class examinations and the need for citation, which are not present in the reference answer."
+    },
+    {
+      "question": "What is the prerequisite for ENG 111?",
+      "answerable": true,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 25.76,
+      "llm_ms": 3524.02,
+      "total_ms": 3549.85,
+      "input_tokens": 2079,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the grade breakdown for ENG 111?",
+      "answerable": true,
+      "answer": "The grade breakdown for ENG 111 is as follows:\n\n- Participation: 10%\n- Assignment I: Oral Presentation: 10%\n- Assignment II: APA Quiz: 10%\n- Midterm exam: 30%\n- Final exam: 40%\n\nThis breakdown is based on chunk [3].",
+      "said_idk": false,
+      "retrieval_ms": 19.48,
+      "llm_ms": 4528.6,
+      "total_ms": 4548.14,
+      "input_tokens": 2095,
+      "output_tokens": 69,
+      "faithfulness": 0.8333333333333334,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The grade breakdown for ENG 111 is as follows:",
+          "cited_chunk": null,
+          "supported": false
+        },
+        {
+          "claim": "Participation: 10%",
+          "cited_chunk": "[3]",
+          "supported": true
+        },
+        {
+          "claim": "Assignment I: Oral Presentation: 10%",
+          "cited_chunk": "[3]",
+          "supported": true
+        },
+        {
+          "claim": "Assignment II: APA Quiz: 10%",
+          "cited_chunk": "[3]",
+          "supported": true
+        },
+        {
+          "claim": "Midterm exam: 30%",
+          "cited_chunk": "[2]",
+          "supported": true
+        },
+        {
+          "claim": "Final exam: 40%",
+          "cited_chunk": "[2]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the grade components and their respective percentages for ENG 111, matching the reference answer."
+    },
+    {
+      "question": "What are the prerequisites for MATH140?",
+      "answerable": true,
+      "answer": "None. [1]",
+      "said_idk": false,
+      "retrieval_ms": 26.13,
+      "llm_ms": 3365.87,
+      "total_ms": 3392.06,
+      "input_tokens": 1937,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "None.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for MATH140."
+    },
+    {
+      "question": "What course does MATH140 prepare students for?",
+      "answerable": true,
+      "answer": "MATH140 prepares students for MATH141 Calculus I [1].",
+      "said_idk": false,
+      "retrieval_ms": 37.12,
+      "llm_ms": 3543.39,
+      "total_ms": 3580.58,
+      "input_tokens": 1938,
+      "output_tokens": 20,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "MATH140 prepares students for MATH141 Calculus I.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that MATH140 prepares students for MATH141 Calculus I."
+    },
+    {
+      "question": "What are the prerequisites for MATH141?",
+      "answerable": true,
+      "answer": "None. [2]",
+      "said_idk": false,
+      "retrieval_ms": 11.33,
+      "llm_ms": 3522.33,
+      "total_ms": 3533.71,
+      "input_tokens": 2164,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "None.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for MATH141."
+    },
+    {
+      "question": "What theorem does MATH141 use to evaluate definite integrals?",
+      "answerable": true,
+      "answer": "The Fundamental Theorem of Calculus is used to evaluate definite integrals [15].",
+      "said_idk": false,
+      "retrieval_ms": 29.0,
+      "llm_ms": 3827.37,
+      "total_ms": 3856.46,
+      "input_tokens": 2122,
+      "output_tokens": 19,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The Fundamental Theorem of Calculus is used to evaluate definite integrals.",
+          "cited_chunk": "15",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the Fundamental Theorem of Calculus as the theorem used to evaluate definite integrals, ignoring the citation marker."
+    },
+    {
+      "question": "What are the prerequisites for MATH241?",
+      "answerable": true,
+      "answer": "None. [1]",
+      "said_idk": false,
+      "retrieval_ms": 26.79,
+      "llm_ms": 3274.85,
+      "total_ms": 3301.69,
+      "input_tokens": 1826,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for MATH241 are None.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for MATH241."
+    },
+    {
+      "question": "What is MATH241's policy on generative AI tools?",
+      "answerable": true,
+      "answer": "MATH241's policy on generative AI tools states that every element of graded assignments given by the instructor must be fully prepared by the student. The use of generative AI tools for any part of the assigned work will be considered as plagiarism and as violation of SMU Academic Integrity and will be treated as such. [3]",
+      "said_idk": false,
+      "retrieval_ms": 12.32,
+      "llm_ms": 4658.89,
+      "total_ms": 4671.3,
+      "input_tokens": 2138,
+      "output_tokens": 69,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "MATH241's policy on generative AI tools states that every element of graded assignments given by the instructor must be fully prepared by the student.",
+          "cited_chunk": "3",
+          "supported": true
+        },
+        {
+          "claim": "The use of generative AI tools for any part of the assigned work will be considered as plagiarism and as violation of SMU Academic Integrity and will be treated as such.",
+          "cited_chunk": "3",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately reflects the reference answer without adding or omitting any key information."
+    },
+    {
+      "question": "What are the prerequisites for MATH244?",
+      "answerable": true,
+      "answer": "MATH244 requires MATH141 Calculus 1 and MATH243 Discrete Mathematics as prerequisites [1].",
+      "said_idk": false,
+      "retrieval_ms": 25.11,
+      "llm_ms": 3845.05,
+      "total_ms": 3870.22,
+      "input_tokens": 1951,
+      "output_tokens": 30,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "MATH244 requires MATH141 Calculus 1 and MATH243 Discrete Mathematics as prerequisites.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states the prerequisites for MATH244 without adding unnecessary citation markers."
+    },
+    {
+      "question": "What probability distributions does MATH244 cover?",
+      "answerable": true,
+      "answer": "MATH244 covers common distributions including binomial, geometrical, negative binomial, Pascal, normal, and exponential distribution [2].",
+      "said_idk": false,
+      "retrieval_ms": 9.87,
+      "llm_ms": 3891.39,
+      "total_ms": 3901.31,
+      "input_tokens": 1951,
+      "output_tokens": 30,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "MATH244 covers common distributions including binomial, geometrical, negative binomial, Pascal, normal, and exponential distribution.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly lists the probability distributions covered in MATH244 without adding or omitting any distributions."
+    },
+    {
+      "question": "What is the prerequisite for MATH348?",
+      "answerable": true,
+      "answer": "MATH243 Discrete Math or equivalent CS341 Data Structures & Algorithms or equivalent. [1]",
+      "said_idk": false,
+      "retrieval_ms": 29.42,
+      "llm_ms": 3835.22,
+      "total_ms": 3864.71,
+      "input_tokens": 1956,
+      "output_tokens": 25,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "MATH243 Discrete Math or equivalent CS341 Data Structures & Algorithms or equivalent is a prerequisite for MATH348.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer matches the reference answer, ignoring citation markers and extra detail."
+    },
+    {
+      "question": "Name a famous problem covered in MATH348's graph theory course.",
+      "answerable": true,
+      "answer": "The Traveling Salesman Problem is a famous problem covered in MATH348's graph theory course [1].",
+      "said_idk": false,
+      "retrieval_ms": 29.08,
+      "llm_ms": 3680.3,
+      "total_ms": 3709.43,
+      "input_tokens": 1828,
+      "output_tokens": 25,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The Traveling Salesman Problem is a famous problem covered in MATH348's graph theory course.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the Traveling Salesman Problem as a famous problem covered in MATH348's graph theory course."
+    },
+    {
+      "question": "What are the prerequisites for PHYS151?",
+      "answerable": true,
+      "answer": "None. [1]",
+      "said_idk": false,
+      "retrieval_ms": 12.21,
+      "llm_ms": 3373.88,
+      "total_ms": 3386.16,
+      "input_tokens": 1958,
+      "output_tokens": 6,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisites for PHYS151 are None.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "Both the reference answer and generated answer indicate that there are no prerequisites for PHYS151."
+    },
+    {
+      "question": "What conservation laws does PHYS151 use to analyze collisions?",
+      "answerable": true,
+      "answer": "PHYS151 uses the laws of conservation of linear momentum and energy to analyze collisions in 1D and 2D [2].",
+      "said_idk": false,
+      "retrieval_ms": 10.81,
+      "llm_ms": 3844.18,
+      "total_ms": 3855.06,
+      "input_tokens": 1892,
+      "output_tokens": 30,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "PHYS151 uses the laws of conservation of linear momentum and energy to analyze collisions in 1D and 2D.",
+          "cited_chunk": "2",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the conservation laws used in PHYS151 for analyzing collisions."
+    },
+    {
+      "question": "What is the prerequisite for PHYS152?",
+      "answerable": true,
+      "answer": "The prerequisite for PHYS152 is PHYS151 Classical Mechanics [1].",
+      "said_idk": false,
+      "retrieval_ms": 11.18,
+      "llm_ms": 3634.06,
+      "total_ms": 3645.3,
+      "input_tokens": 1885,
+      "output_tokens": 18,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The prerequisite for PHYS152 is PHYS151 Classical Mechanics.",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly states that PHYS152 requires PHYS151 Classical Mechanics as a prerequisite, matching the reference answer."
+    },
+    {
+      "question": "What law does PHYS152 use to calculate magnetic fields from current distributions?",
+      "answerable": true,
+      "answer": "The Biot-Savart law is used to calculate the magnetic field due to various current distributions [3].",
+      "said_idk": false,
+      "retrieval_ms": 23.7,
+      "llm_ms": 3758.19,
+      "total_ms": 3781.96,
+      "input_tokens": 1891,
+      "output_tokens": 23,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The Biot-Savart law is used to calculate the magnetic field due to various current distributions.",
+          "cited_chunk": "3",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the Biot-Savart law as the law used to calculate magnetic fields from current distributions."
+    },
+    {
+      "question": "What is the grade breakdown for CS101?",
+      "answerable": true,
+      "answer": "The grade breakdown for CS101 is as follows:\n- 20% Quizzes + Coursera\n- 15% Lab Assignments\n- 25% Mid-Term\n- 40% Final [2]",
+      "said_idk": false,
+      "retrieval_ms": 10.86,
+      "llm_ms": 4485.98,
+      "total_ms": 4496.91,
+      "input_tokens": 2136,
+      "output_tokens": 52,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The grade breakdown for CS101 is as follows:",
+          "cited_chunk": "[2]",
+          "supported": true
+        },
+        {
+          "claim": "20% Quizzes + Coursera",
+          "cited_chunk": "[1]",
+          "supported": true
+        },
+        {
+          "claim": "15% Lab Assignments",
+          "cited_chunk": "[1]",
+          "supported": true
+        },
+        {
+          "claim": "25% Mid-Term",
+          "cited_chunk": "[1]",
+          "supported": true
+        },
+        {
+          "claim": "40% Final",
+          "cited_chunk": "[1]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer matches the reference answer, ignoring citation markers."
+    },
+    {
+      "question": "What is the grade breakdown for CS331?",
+      "answerable": true,
+      "answer": "The grade breakdown for CS331 is as follows:\n- Quizzes: 10%\n- Assignments: 10%\n- Graded Labs: 20%\n- Mid-Term: 20%\n- Final: 40% [1]",
+      "said_idk": false,
+      "retrieval_ms": 26.5,
+      "llm_ms": 4387.63,
+      "total_ms": 4414.18,
+      "input_tokens": 1850,
+      "output_tokens": 57,
+      "faithfulness": 0.8333333333333334,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The grade breakdown for CS331 is as follows:",
+          "cited_chunk": null,
+          "supported": false
+        },
+        {
+          "claim": "Quizzes: 10%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Assignments: 10%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Graded Labs: 20%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Mid-Term: 20%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Final: 40%",
+          "cited_chunk": "[4]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately matches the reference answer."
+    },
+    {
+      "question": "What is the grade breakdown for ECE360?",
+      "answerable": true,
+      "answer": "The grade breakdown for ECE360 is as follows:\n- Quizzes: 15%\n- Lab Assignments: 20%\n- Mid-Term: 40%\n- Final: 40% [2]",
+      "said_idk": false,
+      "retrieval_ms": 19.72,
+      "llm_ms": 4281.31,
+      "total_ms": 4301.1,
+      "input_tokens": 1886,
+      "output_tokens": 50,
+      "faithfulness": 0.8,
+      "citation_accuracy": 1.0,
+      "correct": false,
+      "claims": [
+        {
+          "claim": "The grade breakdown for ECE360 is as follows:",
+          "cited_chunk": null,
+          "supported": false
+        },
+        {
+          "claim": "Quizzes: 15%",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "Lab Assignments: 20%",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "Mid-Term: 40%",
+          "cited_chunk": "1",
+          "supported": true
+        },
+        {
+          "claim": "Final: 40%",
+          "cited_chunk": "1",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer incorrectly states that the Mid-Term is worth 40% when the reference answer states it is worth 25%. The Final is also incorrectly stated as 40% when the reference answer states it is worth 40%."
+    },
+    {
+      "question": "What is the grade breakdown for MATH244?",
+      "answerable": true,
+      "answer": "The grade breakdown for MATH244 is as follows:\n- Quizzes: 10%\n- Homeworks: 20%\n- Mid-Term: 30%\n- Final: 40% [1]",
+      "said_idk": false,
+      "retrieval_ms": 12.57,
+      "llm_ms": 4329.98,
+      "total_ms": 4342.62,
+      "input_tokens": 1957,
+      "output_tokens": 49,
+      "faithfulness": 0.8,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The grade breakdown for MATH244 is as follows:",
+          "cited_chunk": null,
+          "supported": false
+        },
+        {
+          "claim": "Quizzes: 10%",
+          "cited_chunk": "[1]",
+          "supported": true
+        },
+        {
+          "claim": "Homeworks: 20%",
+          "cited_chunk": "[1]",
+          "supported": true
+        },
+        {
+          "claim": "Mid-Term: 30%",
+          "cited_chunk": "[1]",
+          "supported": true
+        },
+        {
+          "claim": "Final: 40%",
+          "cited_chunk": "[1]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately matches the reference answer."
+    },
+    {
+      "question": "What is the grade breakdown for GOV101?",
+      "answerable": true,
+      "answer": "The grade breakdown for GOV101 is as follows:\n\n- Essay: 40%\n- Presentation: 20%\n- Policy Brief: 40%",
+      "said_idk": false,
+      "retrieval_ms": 14.44,
+      "llm_ms": 4041.74,
+      "total_ms": 4056.27,
+      "input_tokens": 2105,
+      "output_tokens": 36,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "The grade breakdown for GOV101 is as follows:",
+          "cited_chunk": "4",
+          "supported": true
+        },
+        {
+          "claim": "Essay: 40%",
+          "cited_chunk": "4",
+          "supported": true
+        },
+        {
+          "claim": "Presentation: 20%",
+          "cited_chunk": "4",
+          "supported": true
+        },
+        {
+          "claim": "Policy Brief: 40%",
+          "cited_chunk": "4",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer accurately matches the reference answer."
+    },
+    {
+      "question": "What is the grade breakdown for RE450?",
+      "answerable": true,
+      "answer": "The grade breakdown for RE450 is as follows:\n- Practical work: 30%\n- Mid-Term: 40%\n- Final: 30% [1]",
+      "said_idk": false,
+      "retrieval_ms": 10.99,
+      "llm_ms": 4066.15,
+      "total_ms": 4077.2,
+      "input_tokens": 2010,
+      "output_tokens": 40,
+      "faithfulness": 0.75,
+      "citation_accuracy": 1.0,
+      "correct": false,
+      "claims": [
+        {
+          "claim": "The grade breakdown for RE450 is as follows:",
+          "cited_chunk": null,
+          "supported": false
+        },
+        {
+          "claim": "Practical work: 30%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Mid-Term: 40%",
+          "cited_chunk": "[4]",
+          "supported": true
+        },
+        {
+          "claim": "Final: 30%",
+          "cited_chunk": "[4]",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer incorrectly states the Mid-Term weight as 40% instead of 30%."
+    },
+    {
+      "question": "Who teaches CS101 in Fall 2024?",
+      "answerable": true,
+      "answer": "Dr. Nadia Ben Youssef and Dr. Ghassen Kilani teach CS101 in Fall 2024 [3].",
+      "said_idk": false,
+      "retrieval_ms": 10.13,
+      "llm_ms": 4055.98,
+      "total_ms": 4066.19,
+      "input_tokens": 2104,
+      "output_tokens": 31,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "Dr. Nadia Ben Youssef teaches CS101 in Fall 2024.",
+          "cited_chunk": "3",
+          "supported": true
+        },
+        {
+          "claim": "Dr. Ghassen Kilani teaches CS101 in Fall 2024.",
+          "cited_chunk": "3",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer correctly identifies the course lecturers for CS101 in Fall 2024."
+    },
+    {
+      "question": "Which courses list CS101 as a prerequisite?",
+      "answerable": true,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 18.99,
+      "llm_ms": 3073.76,
+      "total_ms": 3092.8,
+      "input_tokens": 2073,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "Which course must a student take before CS495 Deep Learning?",
+      "answerable": true,
+      "answer": "CS485 Artificial Intelligence [5]",
+      "said_idk": false,
+      "retrieval_ms": 27.19,
+      "llm_ms": 3386.15,
+      "total_ms": 3413.49,
+      "input_tokens": 1819,
+      "output_tokens": 10,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "correct": true,
+      "claims": [
+        {
+          "claim": "A student must take CS485 Artificial Intelligence before CS495 Deep Learning.",
+          "cited_chunk": "5",
+          "supported": true
+        }
+      ],
+      "correctness_reason": "The generated answer matches the reference answer, ignoring citation markers."
+    },
+    {
+      "question": "What is the late-submission policy for CS496 AI Engineering?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 23.27,
+      "llm_ms": 3650.46,
+      "total_ms": 3673.8,
+      "input_tokens": 1931,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the tuition fee for the Fall 2026 semester?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 21.28,
+      "llm_ms": 3516.08,
+      "total_ms": 3537.41,
+      "input_tokens": 1990,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "How many credits is ECE251 Electrical Circuits worth?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 23.89,
+      "llm_ms": 3490.7,
+      "total_ms": 3514.64,
+      "input_tokens": 1869,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the WiFi password for the MedTech campus?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 21.76,
+      "llm_ms": 3289.84,
+      "total_ms": 3311.67,
+      "input_tokens": 1890,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the housing policy for international students?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 10.01,
+      "llm_ms": 3564.96,
+      "total_ms": 3575.05,
+      "input_tokens": 2032,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the GPA requirement to avoid academic probation?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 21.97,
+      "llm_ms": 3619.59,
+      "total_ms": 3641.62,
+      "input_tokens": 2149,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "When is the registration deadline for Spring 2027?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 11.19,
+      "llm_ms": 3549.59,
+      "total_ms": 3560.83,
+      "input_tokens": 2032,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the capital of Tunisia?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 18.91,
+      "llm_ms": 3636.29,
+      "total_ms": 3655.27,
+      "input_tokens": 2124,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the late submission policy for assignments in COM307?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 33.48,
+      "llm_ms": 3575.7,
+      "total_ms": 3609.26,
+      "input_tokens": 2117,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "Can I retake CS434 if I fail it twice?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 2787.18,
+      "llm_ms": 3603.54,
+      "total_ms": 6390.77,
+      "input_tokens": 2104,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the process for appealing a grade at MedTech?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 20.29,
+      "llm_ms": 3586.33,
+      "total_ms": 3606.68,
+      "input_tokens": 2133,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "Does MedTech offer a minor in Data Science?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 28.59,
+      "llm_ms": 3564.68,
+      "total_ms": 3593.33,
+      "input_tokens": 2107,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What is the office phone number for the CS department chair?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 22.2,
+      "llm_ms": 3564.96,
+      "total_ms": 3587.22,
+      "input_tokens": 2142,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    },
+    {
+      "question": "What scholarships are available for REE students?",
+      "answerable": false,
+      "answer": "I don't know based on the provided documents.",
+      "said_idk": true,
+      "retrieval_ms": 22.07,
+      "llm_ms": 3562.71,
+      "total_ms": 3584.83,
+      "input_tokens": 2084,
+      "output_tokens": 11,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "correct": null
+    }
+  ]
+}
